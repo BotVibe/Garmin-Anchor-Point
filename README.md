@@ -48,13 +48,14 @@ On 1-bit black-and-white MIP watches (Instinct 2 / 2S / 2X / Instinct 3 Solar), 
 
 ```
 manifest.xml             # watch-app, products, Positioning
-monkey.jungle            # includes source + source-test
+monkey.jungle            # release/store (excludes :test/:smoke; mono vs color palette)
 source/
   AnchorPointApp.mc      # lifecycle + GPS + glance entry
   AnchorMonitor.mc       # UI / attention wrapper
   DisplayIdleController.mc # full → dim @30s → off @40s
   AnchorSession.mc       # pure monitoring state machine
   Geo.mc                 # haversine + radius breach helpers
+  UiColors.mc            # colour vs 1-bit MIP palette (jungle annotations)
   RadiusPresets.mc       # 15–50 m (5 m steps), 75, 100 m
   views/                 # Setup, Monitor, Alarm, Glance
   delegates/             # input + stop menu
@@ -63,7 +64,6 @@ source-smoke/            # UI-smoke app entry (smoke.jungle only; not in release
 resources/               # English default strings, icon, settings
 resources-deu/           # German string overrides
 resources-fre/           # French string overrides
-monkey.jungle            # release/store (excludes :test and :smoke)
 test.jungle              # unit-test build (keeps :smoke seeds)
 smoke.jungle             # deterministic UI harness (not for store)
 scripts/build.sh         # normal/release PRG build
@@ -72,7 +72,7 @@ scripts/verify-release-builds.sh  # all manifest products; no smoke symbols
 scripts/test.sh          # string parity + manifest languages + layout budgets + build with -t + monkeydo -t
 scripts/check-string-parity.sh  # eng/deu/fre string-id check
 scripts/check-manifest-languages.sh  # every resources-<lang> declared in manifest.xml
-scripts/check-string-layout.py  # eng/deu/fre on-watch/settings width budgets (fenix7/venu3)
+scripts/check-string-layout.py  # eng/deu/fre width budgets (fenix7/venu3/instinct 176)
 scripts/sim_ui_states.py # deterministic EN/DE/FR UI screenshots via smoke harness
 scripts/sim_smoke.py     # optional Connect IQ simulator smoke (locale bake + OCR)
 scripts/sim_locale_shots.py  # trilingual screenshots via simulator.ini Language=
