@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Instinct Solar / other 1-bit MIP watches: GPS status, INSIDE/OUTSIDE, mute accents, and related coloured UI used `COLOR_GREEN` / `COLOR_ORANGE` / etc. that map to black on a black background — forced white (and black alarm background) via `UiColors` jungle annotations for `instinct2`, `instinct2s`, `instinct2x`, `instinct3solar45mm`
-- Instinct semi-octagon layout: `LayoutSafe` reserves ~40% top (API or fallback) then uses full width under the circle; compact screens pack from the top, drop Keep-open / UP-DOWN / runtime / GPS-quality / radius / alarm-body lines, and shorten status/distance labels; glance title shortens to "Anchor" / "Open app" on non-touch
+- Instinct semi-octagon layout: `LayoutSafe` reserves ~40% top (API or fallback) then uses full width under the circle; compact screens pack from the top, drop setup title + Keep-open / runtime / GPS-quality / alarm-body (keep short UP/DOWN + monitor radius), and shorten status/distance labels; glance uses `GlanceTitle` “Anchor” / “Open app” on non-touch while `AppName` stays **Anchor Point** for the manifest
 - Refusing start when GPS is not `QUALITY_GOOD` now shows the on-screen `NeedGps` message (still plays the error tone); requirement itself unchanged
-- Instinct on-watch hints use `GPS:` (actual button label); colour watches keep `START:`; short Instinct-only copy lives in `resources-semioctagon-*` family overrides so fenix/venu keep the longer wording
+- Instinct MIP on-watch hints use `GPS:` (actual button label); Instinct 3 AMOLED also uses `GPS:` (colour layout unchanged); other colour watches keep `START:`; short MIP-only copy lives in `resources-semioctagon-*` family overrides
 - Non-touch glances show `GlanceOpen` (“Open app”) instead of “Tap to open”
 - Store listing EN/DE/FR: START vs GPS (Instinct) wording
 

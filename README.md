@@ -42,7 +42,7 @@ Watch-only MVP: set an anchor GPS point, monitor distance for a few hours, and a
 | Alarm | **UP/DOWN**: change radius (clears alarm if you enlarge enough) |
 | Alarm | **MENU**: stop menu (**Stop surveillance** / **Continue**) |
 
-On 1-bit Instinct MIP watches, UI colours are forced to white/black for readability, layouts stay below `WatchUi.getSubscreen()` (with a reserved-top fallback when the API returns null) using the full width under the circle, and on-watch hints say **GPS:** (family string overrides). Compact Instinct screens drop Keep-open / runtime / GPS-quality / alarm-radius lines and shorten status/distance labels so text fits. Colour watches keep the green/yellow/orange/blue palette, longer copy, and **START:** hints. Non-touch glances show **Open app** instead of **Tap to open**.
+On 1-bit Instinct MIP watches, UI colours are forced to white/black for readability, layouts stay below `WatchUi.getSubscreen()` (with a reserved-top fallback when the API returns null) using the full width under the circle, and on-watch hints say **GPS:** (family string overrides). Compact Instinct screens drop the setup title + Keep-open / runtime / GPS-quality / alarm-body lines (keep UP/DOWN + monitor radius) and shorten status/distance labels so text fits. Colour watches keep the green/yellow/orange/blue palette and longer copy; **START:** hints except Instinct 3 AMOLED (**GPS:**). Non-touch glances show **Open app** instead of **Tap to open**; glance heading uses `GlanceTitle` while `AppName` stays **Anchor Point**.
 
 ## Project layout
 

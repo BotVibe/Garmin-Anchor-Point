@@ -54,6 +54,7 @@ WATCH_BUDGET = {
     "NeedGps": "xtiny",
     "GlanceDetail": "xtiny",
     "GlanceOpen": "xtiny",
+    "GlanceTitle": "tiny",
     "AppName": "tiny",
     "StatusOk": "medium",
     "StatusWarn": "medium",
@@ -132,16 +133,24 @@ def main() -> int:
         merged.update(load_strings(ov_path))
         print(f"== {loc} instinct ({ov_path.relative_to(ROOT)}) ==")
         check(loc, merged, WATCH_BUDGET, INSTINCT_DEVICES, "watch")
-        # Glance title must clear the top-right subscreen (left-aligned).
-        app = merged.get("AppName", "")
-        gw = est_width(app, "tiny")
+        # GlanceTitle must clear the top-right subscreen (left-aligned).
+        # AppName stays "Anchor Point" for the store/manifest and is not drawn
+        # in the glance strip on these faces.
+        glance = merged.get("GlanceTitle", "")
+        gw = est_width(glance, "tiny")
         if gw > INSTINCT_GLANCE_WIDTH:
             print(
-                f"  FAIL glance instinct3solar45mm: AppName={app!r} ~{gw:.0f}px > {INSTINCT_GLANCE_WIDTH:.0f}px"
+                f"  FAIL glance instinct3solar45mm: GlanceTitle={glance!r} ~{gw:.0f}px > {INSTINCT_GLANCE_WIDTH:.0f}px"
             )
             fail += 1
         else:
-            print(f"  OK   glance instinct3solar45mm: AppName ~{gw:.0f}px / {INSTINCT_GLANCE_WIDTH:.0f}px")
+            print(f"  OK   glance instinct3solar45mm: GlanceTitle ~{gw:.0f}px / {INSTINCT_GLANCE_WIDTH:.0f}px")
+        app = merged.get("AppName", "")
+        if app != "Anchor Point":
+            print(f"  FAIL instinct AppName must stay 'Anchor Point', got {app!r}")
+            fail += 1
+        else:
+            print("  OK   instinct AppName stays 'Anchor Point'")
 
     if fail:
         print(f"Layout budget check failed ({fail} issue(s)).", file=sys.stderr)

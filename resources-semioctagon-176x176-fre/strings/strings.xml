@@ -1,8 +1,8 @@
 <!-- Instinct 2 / 2X / 3 Solar FR: GPS select button + short copy -->
 <strings>
-    <string id="AppName" scope="glance">Anchor</string>
-    <string id="TitleSetup">Anchor</string>
+    <string id="GlanceTitle" scope="glance">Anchor</string>
     <string id="HintSetAnchor">GPS: démarrer</string>
+    <string id="HintChangeRadius">UP/DOWN: rayon</string>
     <string id="HintKeepOpen">App ouverte</string>
     <string id="HintMonitorMenu">MENU: stop</string>
     <string id="HintAlarmAck">GPS: silence 60s</string>

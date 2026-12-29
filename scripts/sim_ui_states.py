@@ -39,27 +39,28 @@ SCREEN_PHASE = {name: i for i, name in enumerate(SCREENS)}
 
 EXPECT = {
     "glance": {
-        # Touch devices: Tap/Toucher; button-only Instinct: Open app / Ouvrir.
-        "eng": [[r"Tap to open|Open app"], [r"Anchor|50\s*m"]],
-        "deu": [[r"Tipp|öffnen|offnen"], [r"Anchor|50\s*m"]],
-        "fre": [[r"Toucher|Ouvrir"], [r"Anchor|50\s*m"]],
+        # Touch: Tap/Toucher; button-only Instinct: Open app / Ouvrir.
+        # Require both title-ish + open hint so full-app setup shots cannot pass.
+        "eng": [[r"Tap to open|Open app", r"Anchor|50\s*m"]],
+        "deu": [[r"Tipp|öffnen|offnen", r"Anchor|50\s*m"]],
+        "fre": [[r"Toucher|Ouvrir", r"Anchor|50\s*m"]],
     },
     "setup": {
-        # Colour watches show Keep-open; Instinct compact drops it for fit.
-        "eng": [[r"START:|GPS:"], [r"GPS good|Need good|Radius|set"]],
-        "deu": [[r"START:|GPS:"], [r"GPS gut|nötig|Radius|setzen"]],
-        "fre": [[r"START:|GPS:"], [r"GPS bon|requis|Rayon|démarrer|fixer"]],
+        # Colour watches show Keep-open; Instinct compact drops title + Keep-open.
+        "eng": [[r"START:|GPS:"], [r"UP/DOWN"], [r"GPS good|Need good|Radius|set"]],
+        "deu": [[r"START:|GPS:"], [r"UP/DOWN"], [r"GPS gut|nötig|Radius|setzen"]],
+        "fre": [[r"START:|GPS:"], [r"UP/DOWN"], [r"GPS bon|requis|Rayon|démarrer|fixer"]],
     },
     "monitor-inside": {
         # Prefer status word; fall back to seeded distance (colored OCR is flaky).
-        "eng": [[r"INSIDE"], [r"Distance:\s*11\s*m", r"Monitoring|GPS good"]],
-        "deu": [[r"DRIN|INNERHALB"], [r"(Dist|Distanz|Distance):\s*11"]],
-        "fre": [[r"DEDANS"], [r"Distance:\s*11\s*m"]],
+        "eng": [[r"INSIDE"], [r"(Dist|Distance):\s*11"], [r"Radius:\s*50"]],
+        "deu": [[r"DRIN|INNERHALB"], [r"(Dist|Distanz|Distance):\s*11"], [r"Radius:\s*50"]],
+        "fre": [[r"DEDANS"], [r"(Dist|Distance):\s*11"], [r"Rayon:\s*50"]],
     },
     "monitor-outside": {
-        "eng": [[r"OUTSIDE"], [r"Distance:\s*189\s*m", r"Monitoring"]],
-        "deu": [[r"RAUS|AUSSERHALB|AUßERHALB|AUSSER"], [r"(Dist|Distanz|Distance):\s*189"]],
-        "fre": [[r"DEHORS"], [r"Distance:\s*189\s*m"]],
+        "eng": [[r"OUTSIDE"], [r"(Dist|Distance):\s*189"], [r"Radius:\s*50"]],
+        "deu": [[r"RAUS|AUSSERHALB|AUßERHALB|AUSSER"], [r"(Dist|Distanz|Distance):\s*189"], [r"Radius:\s*50"]],
+        "fre": [[r"DEHORS"], [r"(Dist|Distance):\s*189"], [r"Rayon:\s*50"]],
     },
     "alarm": {
         "eng": [[r"\bALARM\b"], [r"Outside|silence 60|START:|GPS:"]],

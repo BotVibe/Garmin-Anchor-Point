@@ -16,26 +16,28 @@ class SetupView extends WatchUi.View {
     public function onUpdate(dc as Dc) as Void {
         var m = LayoutSafe.forDc(dc);
         var showNeed = _monitor.shouldShowNeedGps();
-        // Compact Instinct: title + GPS + [need] + radius + GPS:set
-        // (drop UP/DOWN hint + Keep-open so the last line stays on-screen).
+        // Compact Instinct: drop title so UP/DOWN + GPS:set fit under the
+        // subscreen; Keep-open stays colour-watch only.
+        var showTitle = !m.compact;
         var showKeep = !m.compact;
-        var showRadiusHint = !m.compact;
+        var showRadiusHint = true;
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
-        var titleFont = m.compact ? Graphics.FONT_TINY : Graphics.FONT_SMALL;
+        var titleFont = Graphics.FONT_SMALL;
         var radiusFont = m.compact ? Graphics.FONT_TINY : Graphics.FONT_MEDIUM;
         // FONT_TINY is ~15–18px tall on Instinct — step must clear glyph boxes.
-        var step = 18;
+        // NeedGps adds a fifth compact line; tighten slightly so the start hint fits.
+        var step = (m.compact && showNeed) ? 16 : 18;
         var i = 0;
         var y = 0;
-        var lines = 4; // title, gps, radius, set
-        if (showNeed) {
+        var lines = 3; // gps, radius, set
+        if (showTitle) {
             lines += 1;
         }
-        if (m.compact && showNeed) {
-            lines -= 1; // title omitted
+        if (showNeed) {
+            lines += 1;
         }
         if (showRadiusHint) {
             lines += 1;
@@ -44,9 +46,8 @@ class SetupView extends WatchUi.View {
             lines += 1;
         }
 
-        // Compact + NeedGps: skip title so the start hint stays on-screen.
-        if (!(m.compact && showNeed)) {
-            y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        if (showTitle) {
+            y = m.lineY(i, lines, 2);
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             dc.drawText(m.cx, y, titleFont, WatchUi.loadResource(Rez.Strings.TitleSetup) as String, Graphics.TEXT_JUSTIFY_CENTER);
             i++;
@@ -74,7 +75,7 @@ class SetupView extends WatchUi.View {
 
         dc.setColor(UiColors.hint(), Graphics.COLOR_TRANSPARENT);
         if (showRadiusHint) {
-            y = m.lineY(i, lines, 2);
+            y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
             dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintChangeRadius) as String, Graphics.TEXT_JUSTIFY_CENTER);
             i++;
         }

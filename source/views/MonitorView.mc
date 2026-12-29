@@ -38,11 +38,11 @@ class MonitorView extends WatchUi.View {
             return;
         }
 
-        // Compact: status + dist + menu (drop title/radius/runtime/GPS line).
-        var step = 20;
+        // Compact: status + dist + radius + menu (drop title/runtime/GPS line).
+        var step = 18;
         var i = 0;
         var y = 0;
-        var lines = m.compact ? 3 : 7;
+        var lines = m.compact ? 4 : 7;
 
         if (!m.compact) {
             dc.setColor(UiColors.title(dim), Graphics.COLOR_TRANSPARENT);
@@ -69,12 +69,13 @@ class MonitorView extends WatchUi.View {
         i++;
 
         var metaColor = UiColors.meta(dim);
-        if (!m.compact) {
-            var radiusText = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-            dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, m.lineY(i, lines, 2), Graphics.FONT_TINY, radiusText, Graphics.TEXT_JUSTIFY_CENTER);
-            i++;
+        var radiusText = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
+        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, y, m.compact ? Graphics.FONT_XTINY : Graphics.FONT_TINY, radiusText, Graphics.TEXT_JUSTIFY_CENTER);
+        i++;
 
+        if (!m.compact) {
             var gpsText = WatchUi.loadResource(Geo.qualityStringId(_monitor.getAccuracy())) as String;
             dc.drawText(cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, gpsText, Graphics.TEXT_JUSTIFY_CENTER);
             i++;

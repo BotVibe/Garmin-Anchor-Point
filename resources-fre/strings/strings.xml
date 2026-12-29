@@ -3,6 +3,7 @@
 
     <string id="AppName" scope="glance">Anchor Point</string>
     <string id="AppVersion">2.2.1</string>
+    <string id="GlanceTitle" scope="glance">Anchor Point</string>
 
     <string id="TitleSetup">Anchor Point</string>
     <string id="TitleMonitor">Surveillance</string>
