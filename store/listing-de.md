@@ -22,9 +22,9 @@ So geht’s:
 1. Anchor Point öffnen (App-Liste oder Glance).
 2. Warten, bis die Uhr **GPS gut** anzeigt.
 3. Radius mit UP/DOWN einstellen (15–50 m in 5-m-Schritten, oder 75 / 100 m).
-4. Die Auswahltaste drücken (oft mit START oder GPS beschriftet), um den Anker zu setzen und die Überwachung zu starten.
+4. **START** drücken (auf Instinct-Uhren **GPS**), um den Anker zu setzen und die Überwachung zu starten.
 5. Die App geöffnet lassen. Die Uhr zeigt Distanz und Status INNERHALB/AUSSERHALB.
-6. Bei Drift: Alarmton und/oder Vibration. Auswahltaste (START/GPS) = 60 Sekunden stumm, UP/DOWN = Radius ändern, MENÜ = beenden oder fortsetzen.
+6. Bei Drift: Alarmton und/oder Vibration. **START** (auf Instinct **GPS**) = 60 Sekunden stumm, UP/DOWN = Radius ändern, MENÜ = beenden oder fortsetzen.
 7. Zum Beenden im Menü **Überw. beenden** wählen.
 
 Die App muss die ganze Zeit im Vordergrund bleiben — Schließen beendet die Überwachung. Für Ton: **Warntöne** der Uhr auf **Ein** stellen (nicht nur „Während Aktivität“).

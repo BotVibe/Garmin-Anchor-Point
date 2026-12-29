@@ -14,38 +14,78 @@ class SetupView extends WatchUi.View {
     }
 
     public function onUpdate(dc as Dc) as Void {
-        var width = dc.getWidth();
-        var height = dc.getHeight();
-        var cx = width / 2;
+        var m = LayoutSafe.forDc(dc);
         var showNeed = _monitor.shouldShowNeedGps();
+        // Compact Instinct: title + GPS + [need] + radius + GPS:set
+        // (drop UP/DOWN hint + Keep-open so the last line stays on-screen).
+        var showKeep = !m.compact;
+        var showRadiusHint = !m.compact;
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, height * 6 / 100, Graphics.FONT_SMALL, WatchUi.loadResource(Rez.Strings.TitleSetup) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        var titleFont = m.compact ? Graphics.FONT_TINY : Graphics.FONT_SMALL;
+        var radiusFont = m.compact ? Graphics.FONT_TINY : Graphics.FONT_MEDIUM;
+        // FONT_TINY is ~15–18px tall on Instinct — step must clear glyph boxes.
+        var step = 18;
+        var i = 0;
+        var y = 0;
+        var lines = 4; // title, gps, radius, set
+        if (showNeed) {
+            lines += 1;
+        }
+        if (m.compact && showNeed) {
+            lines -= 1; // title omitted
+        }
+        if (showRadiusHint) {
+            lines += 1;
+        }
+        if (showKeep) {
+            lines += 1;
+        }
+
+        // Compact + NeedGps: skip title so the start hint stays on-screen.
+        if (!(m.compact && showNeed)) {
+            y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(m.cx, y, titleFont, WatchUi.loadResource(Rez.Strings.TitleSetup) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            i++;
+        }
 
         var accuracy = _monitor.getAccuracy();
         var gpsText = WatchUi.loadResource(Geo.qualityStringId(accuracy)) as String;
+        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(UiColors.gps(Geo.isFixGood(accuracy), accuracy == Position.QUALITY_POOR), Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, height * 18 / 100, Graphics.FONT_TINY, gpsText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(m.cx, y, Graphics.FONT_TINY, gpsText, Graphics.TEXT_JUSTIFY_CENTER);
+        i++;
 
-        var radiusY = height * 32 / 100;
-        var hintY0 = height * 50 / 100;
         if (showNeed) {
+            y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
             dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, height * 28 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.NeedGps) as String, Graphics.TEXT_JUSTIFY_CENTER);
-            radiusY = height * 38 / 100;
-            hintY0 = height * 54 / 100;
+            dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.NeedGps) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            i++;
         }
 
+        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(UiColors.accent(), Graphics.COLOR_TRANSPARENT);
         var radiusLine = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-        dc.drawText(cx, radiusY, Graphics.FONT_MEDIUM, radiusLine, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(m.cx, y, radiusFont, radiusLine, Graphics.TEXT_JUSTIFY_CENTER);
+        i++;
 
         dc.setColor(UiColors.hint(), Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, hintY0, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintChangeRadius) as String, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(cx, hintY0 + height * 8 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintSetAnchor) as String, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(cx, hintY0 + height * 16 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintKeepOpen) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        if (showRadiusHint) {
+            y = m.lineY(i, lines, 2);
+            dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintChangeRadius) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            i++;
+        }
+
+        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintSetAnchor) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        i++;
+
+        if (showKeep) {
+            y = m.lineY(i, lines, 2);
+            dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintKeepOpen) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        }
     }
 }

@@ -194,9 +194,9 @@ PAT = {
         "fre": [r"Anchor Point", r"Toucher|rayon"],
     },
     "setup": {
-        "eng": [r"Anchor Point", r"Radius|GPS|Acquiring|OK:|Keep app"],
-        "deu": [r"Anchor Point", r"Radius|GPS|OK:|setzen|empfangen|offen"],
-        "fre": [r"Anchor Point", r"Rayon|GPS|OK:|fixer|Acquisition|ouverte"],
+        "eng": [r"Anchor Point", r"Radius|GPS|Acquiring|START:|GPS:|Keep app"],
+        "deu": [r"Anchor Point", r"Radius|GPS|START:|GPS:|setzen|empfangen|offen"],
+        "fre": [r"Anchor Point", r"Rayon|GPS|START:|GPS:|fixer|Acquisition|ouverte"],
     },
     "settings": {
         "eng": [r"Default radius|Alarm style|Tone|vibrate|50 m"],

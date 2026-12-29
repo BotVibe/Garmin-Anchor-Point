@@ -41,6 +41,7 @@ function testAllUiStringsResolve(logger as Logger) as Boolean {
         Rez.Strings.NeedGps,
         Rez.Strings.AnchorSet,
         Rez.Strings.GlanceDetail,
+        Rez.Strings.GlanceOpen,
         Rez.Strings.SettingRadiusTitle,
         Rez.Strings.Radius15,
         Rez.Strings.Radius20,

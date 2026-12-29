@@ -22,9 +22,9 @@ How to use:
 1. Open Anchor Point (apps list or glance).
 2. Wait until the watch shows **GPS good**.
 3. Set the radius with UP/DOWN (15–50 m in 5 m steps, or 75 / 100 m).
-4. Press the select button (often labelled START or GPS) to set the anchor and begin monitoring.
+4. Press **START** (or **GPS** on Instinct watches) to set the anchor and begin monitoring.
 5. Leave the app open. The watch shows distance and INSIDE/OUTSIDE status.
-6. If you drift out, the alarm sounds and/or vibrates. Press select (START/GPS) to silence for 60 seconds, UP/DOWN to change the radius, or MENU to stop or continue.
+6. If you drift out, the alarm sounds and/or vibrates. Press **START** (or **GPS** on Instinct) to silence for 60 seconds, UP/DOWN to change the radius, or MENU to stop or continue.
 7. When finished, open the menu and choose **Stop surveillance**.
 
 Keep the app in the foreground the whole time — closing it stops monitoring. For sound, set the watch **Alert Tones** to **On** (not only “During Activity”).

@@ -22,13 +22,13 @@
     <string id="StatusWarn">OUTSIDE</string>
     <string id="RuntimeLabel">Runtime</string>
 
-    <string id="HintSetAnchor">OK: set &amp; start</string>
+    <string id="HintSetAnchor">START: set &amp; start</string>
     <string id="HintChangeRadius">UP/DOWN: radius</string>
-    <string id="HintKeepOpen">Keep app open</string>
-    <string id="HintMonitorMenu">MENU: end/continue</string>
-    <string id="HintAlarmAck">OK: silence 60s</string>
+    <string id="HintKeepOpen">Keep app open for GPS</string>
+    <string id="HintMonitorMenu">MENU: stop or continue</string>
+    <string id="HintAlarmAck">START: silence 60s</string>
     <string id="HintAlarmRadius">UP/DOWN: radius</string>
-    <string id="HintAlarmMenu">MENU: end/continue</string>
+    <string id="HintAlarmMenu">MENU: stop or continue</string>
     <string id="HintAlarmMuted">Alarm paused</string>
 
     <string id="MenuStopTitle">Surveillance</string>
@@ -36,10 +36,11 @@
     <string id="MenuCancel">Continue</string>
     <string id="MenuRadius">Change radius</string>
 
-    <string id="AlarmBody">Outside!</string>
+    <string id="AlarmBody">Outside anchor circle!</string>
     <string id="NeedGps">Need good GPS</string>
     <string id="AnchorSet">Anchor set</string>
     <string id="GlanceDetail" scope="glance">Tap to open</string>
+    <string id="GlanceOpen" scope="glance">Open app</string>
 
     <string id="SettingRadiusTitle">Default radius</string>
     <string id="Radius15">15 m</string>

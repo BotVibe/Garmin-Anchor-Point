@@ -335,9 +335,9 @@ PAT = {
         "fre": [r"Anchor Point", r"Toucher|rayon"],
     },
     "setup": {
-        "eng": [r"Anchor Point", r"Radius|GPS|Acquiring|OK:"],
-        "deu": [r"Anchor Point", r"Radius|GPS|OK:|setzen|empfangen"],
-        "fre": [r"Anchor Point", r"Rayon|GPS|OK:|fixer|Acquisition"],
+        "eng": [r"Anchor Point", r"Radius|GPS|Acquiring|START:|GPS:"],
+        "deu": [r"Anchor Point", r"Radius|GPS|START:|GPS:|setzen|empfangen"],
+        "fre": [r"Anchor Point", r"Rayon|GPS|START:|GPS:|fixer|Acquisition"],
     },
     "monitor": {
         "eng": [r"Monitoring|INSIDE|OUTSIDE|Distance|Runtime"],

@@ -39,35 +39,36 @@ SCREEN_PHASE = {name: i for i, name in enumerate(SCREENS)}
 
 EXPECT = {
     "glance": {
-        # venu3 glance OCR often drops the title; detail line is enough.
-        "eng": [[r"Tap to open"], [r"Anchor Point", r"Tap|radius"]],
-        "deu": [[r"Tipp"], [r"Anchor Point", r"Tipp|50\s*m"]],
-        "fre": [[r"Toucher"], [r"Anchor Point", r"Toucher|rayon"]],
+        # Touch devices: Tap/Toucher; button-only Instinct: Open app / Ouvrir.
+        "eng": [[r"Tap to open|Open app"], [r"Anchor|50\s*m"]],
+        "deu": [[r"Tipp|öffnen|offnen"], [r"Anchor|50\s*m"]],
+        "fre": [[r"Toucher|Ouvrir"], [r"Anchor|50\s*m"]],
     },
     "setup": {
-        "eng": [[r"Keep app open"], [r"OK: set|GPS good|Need good"]],
-        "deu": [[r"offen lassen|App offen"], [r"OK:|GPS gut|GPS nötig"]],
-        "fre": [[r"ouverte|App ouverte"], [r"OK:|GPS bon|requis"]],
+        # Colour watches show Keep-open; Instinct compact drops it for fit.
+        "eng": [[r"START:|GPS:"], [r"GPS good|Need good|Radius|set"]],
+        "deu": [[r"START:|GPS:"], [r"GPS gut|nötig|Radius|setzen"]],
+        "fre": [[r"START:|GPS:"], [r"GPS bon|requis|Rayon|démarrer|fixer"]],
     },
     "monitor-inside": {
         # Prefer status word; fall back to seeded distance (colored OCR is flaky).
         "eng": [[r"INSIDE"], [r"Distance:\s*11\s*m", r"Monitoring|GPS good"]],
-        "deu": [[r"INNERHALB"], [r"(Distanz|Distance):\s*11"]],
+        "deu": [[r"DRIN|INNERHALB"], [r"(Dist|Distanz|Distance):\s*11"]],
         "fre": [[r"DEDANS"], [r"Distance:\s*11\s*m"]],
     },
     "monitor-outside": {
         "eng": [[r"OUTSIDE"], [r"Distance:\s*189\s*m", r"Monitoring"]],
-        "deu": [[r"AUSSERHALB|AUßERHALB|AUSSER"], [r"(Distanz|Distance):\s*189"]],
+        "deu": [[r"RAUS|AUSSERHALB|AUßERHALB|AUSSER"], [r"(Dist|Distanz|Distance):\s*189"]],
         "fre": [[r"DEHORS"], [r"Distance:\s*189\s*m"]],
     },
     "alarm": {
-        "eng": [[r"\bALARM\b"], [r"Outside|silence 60|OK:"]],
-        "deu": [[r"\bALARM\b"], [r"Außerhalb|Ausserhalb|60s stumm|OK:"]],
-        "fre": [[r"ALARME"], [r"Hors zone|60\s*s|OK:"]],
+        "eng": [[r"\bALARM\b"], [r"Outside|silence 60|START:|GPS:"]],
+        "deu": [[r"\bALARM\b"], [r"Außerhalb|Ausserhalb|Ankerkreis|60s stumm|START:|GPS:"]],
+        "fre": [[r"ALARME"], [r"Hors zone|ancrage|60\s*s|START:|GPS:"]],
     },
     "mute": {
         "eng": [[r"Alarm paused|paused\s*\d"], [r"Distance:\s*189\s*m", r"paused|OUTSIDE"]],
-        "deu": [[r"pausiert"], [r"(Distanz|Distance):\s*189", r"pausiert|AUSSER"]],
+        "deu": [[r"pausiert|Pausiert"], [r"(Dist|Distanz|Distance):\s*189", r"pausiert|Pausiert|RAUS|AUSSER"]],
         "fre": [[r"Alarme en pause|en pause"], [r"Distance:\s*189", r"pause|DEHORS"]],
     },
     "menu": {

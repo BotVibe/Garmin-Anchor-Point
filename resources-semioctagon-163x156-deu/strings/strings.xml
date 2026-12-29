@@ -1,0 +1,17 @@
+<!-- Instinct 2S DE: GPS select button + short copy -->
+<strings>
+    <string id="AppName" scope="glance">Anchor</string>
+    <string id="TitleSetup">Anchor</string>
+    <string id="HintSetAnchor">GPS: setzen/start</string>
+    <string id="HintKeepOpen">App offen lassen</string>
+    <string id="HintMonitorMenu">MENÜ: stop</string>
+    <string id="HintAlarmAck">GPS: 60s stumm</string>
+    <string id="HintAlarmMenu">MENÜ: stop</string>
+    <string id="AlarmBody">Außerhalb!</string>
+    <string id="HintAlarmMuted">Pausiert</string>
+    <string id="DistanceLabel">Dist</string>
+    <string id="StatusOk">DRIN</string>
+    <string id="StatusWarn">RAUS</string>
+    <string id="NeedGps">Gutes GPS nötig</string>
+    <string id="GlanceOpen" scope="glance">App öffnen</string>
+</strings>

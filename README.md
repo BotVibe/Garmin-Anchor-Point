@@ -34,15 +34,15 @@ Watch-only MVP: set an anchor GPS point, monitor distance for a few hours, and a
 | Screen | Action |
 |--------|--------|
 | Setup | **UP/DOWN** (or swipe): change radius |
-| Setup | **Select** (START/ENTER/GPS): set anchor and start session (needs **GPS good**; otherwise shows **Need good GPS**) |
+| Setup | **START** (or **GPS** on Instinct): set anchor and start (needs **GPS good**; otherwise shows **Need good GPS**) |
 | Monitor | **UP/DOWN**: change radius live |
-| Monitor | **MENU** / **Select** / **BACK**: stop menu (**Stop surveillance** / **Continue**) |
+| Monitor | **MENU** / **START** or **GPS** / **BACK**: stop menu (**Stop surveillance** / **Continue**) |
 | Monitor | **Tap**: wake display if off / reset idle timeout |
-| Alarm | **Select** / tap / **BACK**: silence for 60 s (mute UI + ring; then re-alarms if still outside) |
+| Alarm | **START** or **GPS** / tap / **BACK**: silence for 60 s (mute UI + ring; then re-alarms if still outside) |
 | Alarm | **UP/DOWN**: change radius (clears alarm if you enlarge enough) |
 | Alarm | **MENU**: stop menu (**Stop surveillance** / **Continue**) |
 
-On 1-bit black-and-white MIP watches (Instinct 2 / 2S / 2X / Instinct 3 Solar), status and GPS colours are forced to white so text stays readable; colour devices keep the existing green/yellow/orange/blue palette.
+On 1-bit Instinct MIP watches, UI colours are forced to white/black for readability, layouts stay below `WatchUi.getSubscreen()` (with a reserved-top fallback when the API returns null) using the full width under the circle, and on-watch hints say **GPS:** (family string overrides). Compact Instinct screens drop Keep-open / runtime / GPS-quality / alarm-radius lines and shorten status/distance labels so text fits. Colour watches keep the green/yellow/orange/blue palette, longer copy, and **START:** hints. Non-touch glances show **Open app** instead of **Tap to open**.
 
 ## Project layout
 
