@@ -45,7 +45,8 @@ class AnchorGlanceView extends WatchUi.GlanceView {
             + " "
             + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
 
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        // White on black stays readable on 1-bit MIP glances (LT_GRAY can drop out).
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, height * 48 / 100, Graphics.FONT_XTINY, hint, Graphics.TEXT_JUSTIFY_LEFT);
         dc.drawText(x, height * 72 / 100, Graphics.FONT_XTINY, radiusLine, Graphics.TEXT_JUSTIFY_LEFT);
     }

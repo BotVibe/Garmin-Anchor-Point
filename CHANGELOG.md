@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Instinct Solar / other 1-bit MIP watches: GPS status, INSIDE/OUTSIDE, mute accents, and related coloured UI used `COLOR_GREEN` / `COLOR_ORANGE` / etc. that map to black on a black background — forced white (and black alarm background) via `UiColors` jungle annotations for `instinct2`, `instinct2s`, `instinct2x`, `instinct3solar45mm`
+- Refusing start when GPS is not `QUALITY_GOOD` now shows the on-screen `NeedGps` message (still plays the error tone); requirement itself unchanged
+- Setup/alarm hints no longer say `START:` (select button is labelled GPS on Instinct 3 Solar); use short `OK:` labels that fit 176×176 in eng/deu/fre
+- Store listing EN/DE/FR: describe the select button as START/GPS instead of START-only
+
+### Changed
+- Glance detail lines use white (not light gray) so 1-bit glances stay readable
+- `scripts/check-string-layout.py` also budgets Instinct 176×176 and `NeedGps`
+
 ## [2.2.1] - 2026-10-26
 
 ### Fixed

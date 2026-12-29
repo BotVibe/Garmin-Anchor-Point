@@ -209,6 +209,34 @@ class AnchorSession {
         setRadiusMeters(50);
     }
 
+    //! UI-smoke only. Setup while GPS is still acquiring (start must refuse).
+    (:smoke)
+    public function seedSetupWaitingGps() as Void {
+        _state = STATE_SETUP;
+        _anchor = null;
+        _current = null;
+        _accuracy = Position.QUALITY_NOT_AVAILABLE;
+        _distanceMeters = 0.0;
+        _outside = false;
+        _sessionStartedAt = 0;
+        _alarmMutedUntil = 0;
+        setRadiusMeters(50);
+    }
+
+    //! UI-smoke only. Setup with usable-but-not-good GPS (start must refuse).
+    (:smoke)
+    public function seedSetupUsableGps() as Void {
+        _state = STATE_SETUP;
+        _anchor = null;
+        _current = locDegrees(54.3233, 10.1394);
+        _accuracy = Position.QUALITY_USABLE;
+        _distanceMeters = 0.0;
+        _outside = false;
+        _sessionStartedAt = 0;
+        _alarmMutedUntil = 0;
+        setRadiusMeters(50);
+    }
+
     //! UI-smoke only. Monitoring inside the radius (~11 m).
     (:smoke)
     public function seedMonitoringInside() as Void {

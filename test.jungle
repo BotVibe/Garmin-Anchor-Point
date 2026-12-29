@@ -5,5 +5,11 @@ project.manifest = manifest.xml
 base.sourcePath = source;source-test
 base.resourcePath = resources
 # Do not set excludeAnnotations=test here — that strips (:test) even with -t.
+# Still pick one UiColors palette implementation per product.
+base.excludeAnnotations = monoDisplay
+instinct2.excludeAnnotations = colorDisplay
+instinct2s.excludeAnnotations = colorDisplay
+instinct2x.excludeAnnotations = colorDisplay
+instinct3solar45mm.excludeAnnotations = colorDisplay
 base.lang.deu = $(base.lang.deu);resources-deu
 base.lang.fre = $(base.lang.fre);resources-fre

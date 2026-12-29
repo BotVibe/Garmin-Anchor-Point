@@ -34,6 +34,7 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 | `source/DisplayIdleController.mc` | Display full → dim @30s → off @40s; mute/alarm force full (backlight on state change only) |
 | `source/AnchorSession.mc` | Pure state machine (setup/monitoring/alarm) — unit-tested |
 | `source/Geo.mc` | Haversine distance, GPS quality gate (`QUALITY_GOOD` to start), outside-radius check |
+| `source/UiColors.mc` | Colour vs 1-bit MIP palette (`(:colorDisplay)` / `(:monoDisplay)` jungle annotations) |
 | `source/RadiusPresets.mc` | Radius presets + snap/nudge helpers |
 | `source/views/*` | Setup, Monitor, Alarm, Glance screens (fixed-Y mute/hint layout) |
 | `source/delegates/*` | Input handling and end-session menu |
@@ -65,7 +66,7 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 - Framework: Garmin **Run No Evil** (`Toybox.Test`), simulator only.
 - `monkey.jungle` includes `source-test` but excludes `test` and `smoke` annotations for release; `test.jungle` keeps `(:smoke)` so unit tests can call session seed helpers under `-t`.
 - Prefer testing pure logic in `Geo`, `RadiusPresets`, and `AnchorSession`. Keep UI/`Attention` side effects in `AnchorMonitor`.
-- Deterministic UI screenshots (glance + setup / inside / outside / alarm / mute / menu × eng/deu/fre × fenix7/venu3): `python3 scripts/sim_ui_states.py`. Smoke PRG omits `getGlanceView` / `:glance` so monkeydo opens each seeded full-app view directly; glance shots use the release PRG. Release must stay clean: `./scripts/verify-release-builds.sh`.
+- Deterministic UI screenshots (glance + setup / inside / outside / alarm / mute / menu × eng/deu/fre × fenix7/venu3): `python3 scripts/sim_ui_states.py`. Optional smoke phases `6`/`7` seed setup waiting-GPS and NeedGps refusal UI (also for Instinct 176×176). Smoke PRG omits `getGlanceView` / `:glance` so monkeydo opens each seeded full-app view directly; glance shots use the release PRG. Release must stay clean: `./scripts/verify-release-builds.sh`. `smoke-manifest.xml` also lists the 1-bit Instinct products for mono screenshot builds.
 - When changing geofence, radius, or alarm snooze/ack behavior, add/adjust tests in `source-test/` and update this section + README.
 - When adding or renaming UI/settings strings, update `resources/`, `resources-deu/`, and `resources-fre/` together and keep `./scripts/check-string-parity.sh` and `python3 scripts/check-string-layout.py` green.
 - `StringResourceTests.mc` asserts every UI/settings string resolves; re-run after switching simulator language when validating locales.
@@ -78,7 +79,9 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 - Contributor docs, comments, and commit messages: **English**.
 - Device-specific resources (if added later): `resources-<device|-family>-<lang>` so jungle qualifiers still resolve (language last).
 - Radius presets: 15–50 m in 5 m steps, plus 75 / 100 m.
-- Start monitoring only when GPS quality is `QUALITY_GOOD` (`Geo.isFixGood`); `QUALITY_USABLE` is not enough.
+- Start monitoring only when GPS quality is `QUALITY_GOOD` (`Geo.isFixGood`); `QUALITY_USABLE` is not enough. A refused start shows `NeedGps` on the setup screen (plus the error tone).
+- 1-bit MIP products in this manifest (`instinct2`, `instinct2s`, `instinct2x`, `instinct3solar45mm`) must use `UiColors` white/black so status/GPS/mute UI stays readable; colour devices keep green/yellow/orange/blue. Jungle `excludeAnnotations` picks `monoDisplay` vs `colorDisplay`.
+- Setup/alarm select hints use short `OK:` labels (not `START:`) so watches whose select button is labelled GPS still make sense; keep strings within the Instinct 176×176 layout budget.
 - Alarm style setting (`AlarmMode`): 0 = tone + vibrate (default), 1 = tone only, 2 = vibrate only.
 - Alarm pulse plays `Attention.TONE_LOUD_BEEP` before vibrate (tone-first; avoid `TONE_ALARM`, which is often silent for CIQ apps). System Alert Tones must be On for sound outside a FIT activity.
 - Acknowledge snoozes re-alarm for 60 s while still outside; mute UI shows yellow muted-speaker + CCW countdown ring; display stays full during mute/alarm.

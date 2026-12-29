@@ -17,32 +17,35 @@ class SetupView extends WatchUi.View {
         var width = dc.getWidth();
         var height = dc.getHeight();
         var cx = width / 2;
+        var showNeed = _monitor.shouldShowNeedGps();
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, height * 8 / 100, Graphics.FONT_SMALL, WatchUi.loadResource(Rez.Strings.TitleSetup) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, height * 6 / 100, Graphics.FONT_SMALL, WatchUi.loadResource(Rez.Strings.TitleSetup) as String, Graphics.TEXT_JUSTIFY_CENTER);
 
-        var gpsText = WatchUi.loadResource(Geo.qualityStringId(_monitor.getAccuracy())) as String;
-        var gpsColor = Graphics.COLOR_LT_GRAY;
-        if (Geo.isFixGood(_monitor.getAccuracy())) {
-            gpsColor = Graphics.COLOR_GREEN;
-        } else if (_monitor.getAccuracy() == Position.QUALITY_POOR) {
-            gpsColor = Graphics.COLOR_YELLOW;
-        } else {
-            gpsColor = Graphics.COLOR_ORANGE;
+        var accuracy = _monitor.getAccuracy();
+        var gpsText = WatchUi.loadResource(Geo.qualityStringId(accuracy)) as String;
+        dc.setColor(UiColors.gps(Geo.isFixGood(accuracy), accuracy == Position.QUALITY_POOR), Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, height * 18 / 100, Graphics.FONT_TINY, gpsText, Graphics.TEXT_JUSTIFY_CENTER);
+
+        var radiusY = height * 32 / 100;
+        var hintY0 = height * 50 / 100;
+        if (showNeed) {
+            dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(cx, height * 28 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.NeedGps) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            radiusY = height * 38 / 100;
+            hintY0 = height * 54 / 100;
         }
-        dc.setColor(gpsColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, height * 22 / 100, Graphics.FONT_TINY, gpsText, Graphics.TEXT_JUSTIFY_CENTER);
 
-        dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.accent(), Graphics.COLOR_TRANSPARENT);
         var radiusLine = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-        dc.drawText(cx, height * 36 / 100, Graphics.FONT_MEDIUM, radiusLine, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, radiusY, Graphics.FONT_MEDIUM, radiusLine, Graphics.TEXT_JUSTIFY_CENTER);
 
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, height * 52 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintChangeRadius) as String, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(cx, height * 60 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintSetAnchor) as String, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(cx, height * 68 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintKeepOpen) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(UiColors.hint(), Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, hintY0, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintChangeRadius) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, hintY0 + height * 8 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintSetAnchor) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, hintY0 + height * 16 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintKeepOpen) as String, Graphics.TEXT_JUSTIFY_CENTER);
     }
 }

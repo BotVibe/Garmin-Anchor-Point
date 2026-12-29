@@ -21,7 +21,8 @@ class AlarmView extends WatchUi.View {
         var height = dc.getHeight();
         var cx = width / 2;
 
-        dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_RED);
+        var bg = UiColors.alarmBackground();
+        dc.setColor(bg, bg);
         dc.clear();
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);

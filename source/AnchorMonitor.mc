@@ -18,6 +18,7 @@ class AnchorMonitor {
     private var _alarmTimer as Timer.Timer?;
     private var _snoozeTimer as Timer.Timer?;
     private var _alarmViewPushed as Boolean = false;
+    private var _showNeedGps as Boolean = false;
 
     public function initialize() {
         _session = new $.AnchorSession();
@@ -97,21 +98,36 @@ class AnchorMonitor {
         } else {
             dismissAlarmViewIfCleared();
         }
+        if (_showNeedGps && Geo.isFixGood(info.accuracy)) {
+            _showNeedGps = false;
+        }
         syncForceFull();
         WatchUi.requestUpdate();
     }
 
     public function startMonitoring() as Boolean {
         if (!_session.startMonitoring()) {
+            _showNeedGps = true;
+            WatchUi.requestUpdate();
             return false;
         }
 
+        _showNeedGps = false;
         stopAlarmPulse();
         cancelSnoozeTimer();
         _displayIdle.start();
         resetDisplayIdle();
         WatchUi.requestUpdate();
         return true;
+    }
+
+    public function shouldShowNeedGps() as Boolean {
+        return _showNeedGps;
+    }
+
+    (:smoke)
+    public function smokeShowNeedGps() as Void {
+        _showNeedGps = true;
     }
 
     public function stopMonitoring() as Void {

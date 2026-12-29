@@ -22,9 +22,9 @@ Utilisation :
 1. Ouvrir Anchor Point (liste d’apps ou glance).
 2. Attendre que la montre affiche **GPS bon**.
 3. Régler le rayon avec UP/DOWN (15–50 m par pas de 5 m, ou 75 / 100 m).
-4. Appuyer sur START pour fixer l’ancre et démarrer la surveillance.
+4. Appuyer sur la touche de sélection (souvent START ou GPS) pour fixer l’ancre et démarrer la surveillance.
 5. Laisser l’app ouverte. La montre affiche la distance et le statut DEDANS/DEHORS.
-6. En cas de dérive : son et/ou vibration. START = silence 60 secondes, UP/DOWN = changer le rayon, MENU = arrêter ou continuer.
+6. En cas de dérive : son et/ou vibration. Sélection (START/GPS) = silence 60 secondes, UP/DOWN = changer le rayon, MENU = arrêter ou continuer.
 7. Pour terminer, ouvrir le menu et choisir **Arrêter surveillance**.
 
 Gardez l’app au premier plan tout le temps — la fermer arrête la surveillance. Pour le son, réglez les **Tonalités d’alerte** de la montre sur **Activé** (pas seulement « Pendant l’activité »).

@@ -28,6 +28,8 @@ PX = {"xtiny": 7.0, "tiny": 8.5, "small": 10.0, "medium": 12.0}
 DEVICES = {
     "fenix7": 260 * 0.72,
     "venu3": 454 * 0.72,
+    # Instinct Solar / E family MIP face (176×176).
+    "instinct3solar45mm": 176 * 0.72,
 }
 
 # On-watch centered strings (circular clip). Menu2 / Connect settings use
@@ -45,6 +47,7 @@ WATCH_BUDGET = {
     "HintAlarmRadius": "xtiny",
     "HintAlarmMenu": "xtiny",
     "HintAlarmMuted": "xtiny",
+    "NeedGps": "xtiny",
     "GlanceDetail": "xtiny",
     "AppName": "tiny",
     "StatusOk": "medium",

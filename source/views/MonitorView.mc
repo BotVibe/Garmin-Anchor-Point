@@ -28,10 +28,7 @@ class MonitorView extends WatchUi.View {
         var outside = _monitor.isOutside();
         var muted = _monitor.isAlarmMuted();
 
-        var bg = outside ? Graphics.COLOR_DK_RED : Graphics.COLOR_BLACK;
-        if (dim) {
-            bg = Graphics.COLOR_BLACK;
-        }
+        var bg = outside ? UiColors.outsideBackground(dim) : Graphics.COLOR_BLACK;
         dc.setColor(bg, bg);
         dc.clear();
 
@@ -40,26 +37,22 @@ class MonitorView extends WatchUi.View {
             return;
         }
 
-        var titleColor = dim ? Graphics.COLOR_DK_GRAY : Graphics.COLOR_WHITE;
-        dc.setColor(titleColor, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.title(dim), Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, height * 6 / 100, Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.TitleMonitor) as String, Graphics.TEXT_JUSTIFY_CENTER);
 
-        var statusColor = outside
-            ? (dim ? Graphics.COLOR_ORANGE : Graphics.COLOR_YELLOW)
-            : (dim ? Graphics.COLOR_DK_GREEN : Graphics.COLOR_GREEN);
+        var statusColor = outside ? UiColors.statusWarn(dim) : UiColors.statusOk(dim);
         var statusText = outside
             ? (WatchUi.loadResource(Rez.Strings.StatusWarn) as String)
             : (WatchUi.loadResource(Rez.Strings.StatusOk) as String);
         dc.setColor(statusColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, height * 28 / 100, Graphics.FONT_MEDIUM, statusText, Graphics.TEXT_JUSTIFY_CENTER);
 
-        var bodyColor = dim ? Graphics.COLOR_LT_GRAY : Graphics.COLOR_WHITE;
         var dist = _monitor.getDistanceMeters();
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-        dc.setColor(bodyColor, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.body(dim), Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, height * 44 / 100, Graphics.FONT_SMALL, distText, Graphics.TEXT_JUSTIFY_CENTER);
 
-        var metaColor = dim ? Graphics.COLOR_DK_GRAY : Graphics.COLOR_LT_GRAY;
+        var metaColor = UiColors.meta(dim);
         var radiusText = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
         dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, height * 56 / 100, Graphics.FONT_TINY, radiusText, Graphics.TEXT_JUSTIFY_CENTER);
@@ -75,9 +68,7 @@ class MonitorView extends WatchUi.View {
     }
 
     private function drawMutedScreen(dc as Dc, cx as Number, cy as Number, width as Number, height as Number, dim as Boolean, outside as Boolean) as Void {
-        var statusColor = outside
-            ? (dim ? Graphics.COLOR_ORANGE : Graphics.COLOR_YELLOW)
-            : (dim ? Graphics.COLOR_DK_GREEN : Graphics.COLOR_GREEN);
+        var statusColor = outside ? UiColors.statusWarn(dim) : UiColors.statusOk(dim);
         var statusText = outside
             ? (WatchUi.loadResource(Rez.Strings.StatusWarn) as String)
             : (WatchUi.loadResource(Rez.Strings.StatusOk) as String);
@@ -87,7 +78,7 @@ class MonitorView extends WatchUi.View {
         drawMuteRing(dc, cx, cy, width, height);
         drawMutedSpeakerIcon(dc, cx, cy);
 
-        var metaColor = dim ? Graphics.COLOR_DK_GRAY : Graphics.COLOR_LT_GRAY;
+        var metaColor = UiColors.meta(dim);
         var dist = _monitor.getDistanceMeters();
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
         dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
@@ -95,7 +86,7 @@ class MonitorView extends WatchUi.View {
 
         var remain = _monitor.getAlarmMuteRemainingSeconds();
         var mutedText = (WatchUi.loadResource(Rez.Strings.HintAlarmMuted) as String) + " " + remain.toString() + (WatchUi.loadResource(Rez.Strings.SecondsUnit) as String);
-        dc.setColor(dim ? Graphics.COLOR_ORANGE : Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, height * 68 / 100, Graphics.FONT_XTINY, mutedText, Graphics.TEXT_JUSTIFY_CENTER);
 
         var radiusText = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
@@ -121,7 +112,7 @@ class MonitorView extends WatchUi.View {
             return;
         }
 
-        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
         if (dc has :setPenWidth) {
             dc.setPenWidth(3);
         }
@@ -132,7 +123,7 @@ class MonitorView extends WatchUi.View {
     }
 
     private function drawMutedSpeakerIcon(dc as Dc, cx as Number, cy as Number) as Void {
-        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
         if (dc has :setPenWidth) {
             dc.setPenWidth(2);
         }

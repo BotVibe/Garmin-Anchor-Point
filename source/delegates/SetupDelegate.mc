@@ -56,6 +56,7 @@ class SetupDelegate extends WatchUi.BehaviorDelegate {
         if (_monitor.startMonitoring()) {
             WatchUi.switchToView(new $.MonitorView(_monitor), new $.MonitorDelegate(_monitor), WatchUi.SLIDE_LEFT);
         } else {
+            // startMonitoring() already flags NeedGps for on-screen feedback.
             if (Attention has :playTone) {
                 Attention.playTone(Attention.TONE_ERROR);
             }

@@ -3,6 +3,7 @@ import Toybox.WatchUi;
 
 //! Applies one UI-smoke phase. Phase selected via SmokePhase.PHASE at build time.
 //! 0=setup 1=inside 2=outside 3=alarm 4=mute 5=menu
+//! 6=setup-waiting-gps 7=setup-need-gps
 class SmokeNavDelegate extends WatchUi.BehaviorDelegate {
 
     private var _monitor as AnchorMonitor;
@@ -34,6 +35,13 @@ class SmokeNavDelegate extends WatchUi.BehaviorDelegate {
             _monitor.smokeSession().seedMutedOutside();
             _monitor.smokeArmDisplay(true);
             return new $.MonitorView(_monitor);
+        } else if (phase == 6) {
+            _monitor.smokeSession().seedSetupWaitingGps();
+            return new $.SetupView(_monitor);
+        } else if (phase == 7) {
+            _monitor.smokeSession().seedSetupUsableGps();
+            _monitor.smokeShowNeedGps();
+            return new $.SetupView(_monitor);
         } else {
             _monitor.smokeSession().seedMonitoringInside();
             _monitor.smokeArmDisplay(false);

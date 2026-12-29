@@ -45,9 +45,9 @@ EXPECT = {
         "fre": [[r"Toucher"], [r"Anchor Point", r"Toucher|rayon"]],
     },
     "setup": {
-        "eng": [[r"Keep app open"]],
-        "deu": [[r"offen lassen|App offen"]],
-        "fre": [[r"garder|ouverte"]],
+        "eng": [[r"Keep app open"], [r"OK: set|GPS good|Need good"]],
+        "deu": [[r"offen lassen|App offen"], [r"OK:|GPS gut|GPS nötig"]],
+        "fre": [[r"ouverte|App ouverte"], [r"OK:|GPS bon|requis"]],
     },
     "monitor-inside": {
         # Prefer status word; fall back to seeded distance (colored OCR is flaky).
@@ -61,9 +61,9 @@ EXPECT = {
         "fre": [[r"DEHORS"], [r"Distance:\s*189\s*m"]],
     },
     "alarm": {
-        "eng": [[r"\bALARM\b"], [r"Outside anchor|silence 60"]],
-        "deu": [[r"\bALARM\b"], [r"Ankerkreis|60s stumm"]],
-        "fre": [[r"ALARME"], [r"cercle|60\s*s"]],
+        "eng": [[r"\bALARM\b"], [r"Outside|silence 60|OK:"]],
+        "deu": [[r"\bALARM\b"], [r"Außerhalb|Ausserhalb|60s stumm|OK:"]],
+        "fre": [[r"ALARME"], [r"Hors zone|60\s*s|OK:"]],
     },
     "mute": {
         "eng": [[r"Alarm paused|paused\s*\d"], [r"Distance:\s*189\s*m", r"paused|OUTSIDE"]],
@@ -195,6 +195,7 @@ def write_phase(phase: int):
         "import Toybox.Lang;\n\n"
         "//! Overwritten by scripts/sim_ui_states.py before each single-screen capture.\n"
         "//! 0=setup 1=inside 2=outside 3=alarm 4=mute 5=menu\n"
+        "//! 6=setup-waiting-gps 7=setup-need-gps (refusal message)\n"
         "module SmokePhase {\n"
         f"    const PHASE as Number = {phase};\n"
         "}\n"

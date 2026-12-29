@@ -34,13 +34,15 @@ Watch-only MVP: set an anchor GPS point, monitor distance for a few hours, and a
 | Screen | Action |
 |--------|--------|
 | Setup | **UP/DOWN** (or swipe): change radius |
-| Setup | **START/ENTER**: set anchor and start session (needs **GPS good**) |
+| Setup | **Select** (START/ENTER/GPS): set anchor and start session (needs **GPS good**; otherwise shows **Need good GPS**) |
 | Monitor | **UP/DOWN**: change radius live |
-| Monitor | **MENU** / **START** / **BACK**: stop menu (**Stop surveillance** / **Continue**) |
+| Monitor | **MENU** / **Select** / **BACK**: stop menu (**Stop surveillance** / **Continue**) |
 | Monitor | **Tap**: wake display if off / reset idle timeout |
-| Alarm | **START/ENTER** / tap / **BACK**: silence for 60 s (mute UI + ring; then re-alarms if still outside) |
+| Alarm | **Select** / tap / **BACK**: silence for 60 s (mute UI + ring; then re-alarms if still outside) |
 | Alarm | **UP/DOWN**: change radius (clears alarm if you enlarge enough) |
 | Alarm | **MENU**: stop menu (**Stop surveillance** / **Continue**) |
+
+On 1-bit black-and-white MIP watches (Instinct 2 / 2S / 2X / Instinct 3 Solar), status and GPS colours are forced to white so text stays readable; colour devices keep the existing green/yellow/orange/blue palette.
 
 ## Project layout
 
@@ -108,7 +110,7 @@ Coverage today:
 - `StringResourceTests.mc` — every UI/settings `Rez.Strings.*` resolves non-empty in the active simulator language
 - `scripts/check-string-parity.sh` — every string id in `resources/` exists in `resources-deu/` and `resources-fre/` (and vice versa); runs at the start of `test.sh`
 - `scripts/check-manifest-languages.sh` — every `resources-<lang>` folder with strings is declared in `manifest.xml` `<iq:languages>` (and registered in `monkey.jungle`); otherwise monkeyc silently drops those strings. Runs from `test.sh`
-- `scripts/check-string-layout.py` — conservative pixel-width budgets for on-watch and settings strings (eng/deu/fre × fenix7/venu3); runs from `test.sh`
+- `scripts/check-string-layout.py` — conservative pixel-width budgets for on-watch and settings strings (eng/deu/fre × fenix7/venu3/instinct3solar45mm 176×176); runs from `test.sh`
 
 ```bash
 # Build + run tests in the simulator (needs device package + GUI for simulator):
