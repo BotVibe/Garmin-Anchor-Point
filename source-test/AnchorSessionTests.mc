@@ -10,6 +10,16 @@ function testSmokeSeedsProduceExpectedStates(logger as Logger) as Boolean {
     Test.assert(session.isSetup());
     Test.assert(Geo.isFixGood(session.getAccuracy()));
 
+    session.seedSetupWaitingGps();
+    Test.assert(session.isSetup());
+    Test.assert(!Geo.isFixGood(session.getAccuracy()));
+    Test.assert(!session.startMonitoring());
+
+    session.seedSetupUsableGps();
+    Test.assert(session.isSetup());
+    Test.assert(!Geo.isFixGood(session.getAccuracy()));
+    Test.assert(!session.startMonitoring());
+
     session.seedMonitoringInside();
     Test.assert(session.isMonitoring());
     Test.assert(!session.isOutside());

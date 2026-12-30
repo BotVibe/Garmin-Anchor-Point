@@ -34,8 +34,10 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 | `source/DisplayIdleController.mc` | Display full → dim @30s → off @40s; mute/alarm force full (backlight on state change only) |
 | `source/AnchorSession.mc` | Pure state machine (setup/monitoring/alarm) — unit-tested |
 | `source/Geo.mc` | Haversine distance, GPS quality gate (`QUALITY_GOOD` to start), outside-radius check |
+| `source/UiColors.mc` | Colour vs 1-bit MIP palette (`(:colorDisplay)` / `(:monoDisplay)` jungle annotations) |
+| `source/LayoutSafe.mc` | Subscreen-aware content band (`WatchUi.getSubscreen` + mono reserved-top fallback) + even line spacing |
 | `source/RadiusPresets.mc` | Radius presets + snap/nudge helpers |
-| `source/views/*` | Setup, Monitor, Alarm, Glance screens (fixed-Y mute/hint layout) |
+| `source/views/*` | Setup, Monitor, Alarm, Glance screens (LayoutSafe metrics) |
 | `source/delegates/*` | Input handling and end-session menu |
 | `source-test/*` | Run No Evil `(:test)` methods |
 | `source-smoke/*` | UI-smoke entry (`SmokeAnchorPointApp`) — only via `smoke.jungle` |
@@ -65,7 +67,7 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 - Framework: Garmin **Run No Evil** (`Toybox.Test`), simulator only.
 - `monkey.jungle` includes `source-test` but excludes `test` and `smoke` annotations for release; `test.jungle` keeps `(:smoke)` so unit tests can call session seed helpers under `-t`.
 - Prefer testing pure logic in `Geo`, `RadiusPresets`, and `AnchorSession`. Keep UI/`Attention` side effects in `AnchorMonitor`.
-- Deterministic UI screenshots (glance + setup / inside / outside / alarm / mute / menu × eng/deu/fre × fenix7/venu3): `python3 scripts/sim_ui_states.py`. Smoke PRG omits `getGlanceView` / `:glance` so monkeydo opens each seeded full-app view directly; glance shots use the release PRG. Release must stay clean: `./scripts/verify-release-builds.sh`.
+- Deterministic UI screenshots (glance + setup / inside / outside / alarm / mute / menu × eng/deu/fre × fenix7/venu3): `python3 scripts/sim_ui_states.py`. Optional smoke phases `6`/`7` seed setup waiting-GPS and NeedGps refusal UI (also for Instinct 176×176). Smoke PRG omits `getGlanceView` / `:glance` so monkeydo opens each seeded full-app view directly; glance shots use the release PRG. Release must stay clean: `./scripts/verify-release-builds.sh`. `smoke-manifest.xml` also lists the 1-bit Instinct products for mono screenshot builds.
 - When changing geofence, radius, or alarm snooze/ack behavior, add/adjust tests in `source-test/` and update this section + README.
 - When adding or renaming UI/settings strings, update `resources/`, `resources-deu/`, and `resources-fre/` together and keep `./scripts/check-string-parity.sh` and `python3 scripts/check-string-layout.py` green.
 - `StringResourceTests.mc` asserts every UI/settings string resolves; re-run after switching simulator language when validating locales.
@@ -78,7 +80,12 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 - Contributor docs, comments, and commit messages: **English**.
 - Device-specific resources (if added later): `resources-<device|-family>-<lang>` so jungle qualifiers still resolve (language last).
 - Radius presets: 15–50 m in 5 m steps, plus 75 / 100 m.
-- Start monitoring only when GPS quality is `QUALITY_GOOD` (`Geo.isFixGood`); `QUALITY_USABLE` is not enough.
+- Start monitoring only when GPS quality is `QUALITY_GOOD` (`Geo.isFixGood`); `QUALITY_USABLE` is not enough. A refused start shows `NeedGps` on the setup screen (plus the error tone).
+- 1-bit MIP products in this manifest (`instinct2`, `instinct2s`, `instinct2x`, `instinct3solar45mm`) must use `UiColors` white/black so status/GPS/mute UI stays readable; colour devices keep green/yellow/orange/blue. Jungle `excludeAnnotations` picks `monoDisplay` vs `colorDisplay`.
+- Instinct semi-octagon faces: lay out text with `LayoutSafe` below `WatchUi.getSubscreen()` (or a compact ~40% reserved-top fallback when the API returns null). Once content packs fully below the circle, use the full inset width (do not squeeze into a left column — that clips DE/FR on the left bezel). Compact Instinct screens drop the setup title + Keep-open / runtime / GPS-quality / alarm-body lines (keep short UP/DOWN + monitor radius) and pack from the top so labels fit without overlap or bottom clipping.
+- `AppName` is always **Anchor Point** (manifest / store). Glance strip uses `GlanceTitle` (short “Anchor” on semioctagon faces).
+- Select hints: colour watches use `START:` except Instinct 3 AMOLED (`resources-instinct3amoled45mm`) which uses `GPS:` while keeping the colour layout. Semioctagon MIP overrides (`resources-semioctagon-176x176` / `163x156` + lang) use `GPS:` plus shorter AlarmBody/menu/keep-open/status/distance copy. Do not shorten the default colour-watch strings.
+- Glance: `GlanceDetail` (“Tap to open”) only on touch screens; non-touch uses `GlanceOpen` (“Open app”). Draw `GlanceTitle` (not `AppName`) as the glance heading.
 - Alarm style setting (`AlarmMode`): 0 = tone + vibrate (default), 1 = tone only, 2 = vibrate only.
 - Alarm pulse plays `Attention.TONE_LOUD_BEEP` before vibrate (tone-first; avoid `TONE_ALARM`, which is often silent for CIQ apps). System Alert Tones must be On for sound outside a FIT activity.
 - Acknowledge snoozes re-alarm for 60 s while still outside; mute UI shows yellow muted-speaker + CCW countdown ring; display stays full during mute/alarm.
@@ -87,7 +94,7 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 - No FIT / activity recording — end session simply stops monitoring.
 - App must remain open while monitoring; do not promise background geofencing unless Connect IQ capabilities change and docs are updated.
 - On glance-capable devices, provide `getGlanceView()` so the app appears in the glance list as well as the apps list; glance is preview/launch only (no background GPS).
-- Glance process shares `onStart`/`onStop` with the full app: keep those entry points free of non-`(:glance)` types (construct `AnchorMonitor` / enable GPS only from `getInitialView`). Strings used by the glance view must set `scope="glance"` (or `background`) or `Rez` is unavailable at runtime.
+- Glance process shares `onStart`/`onStop` with the full app: keep those entry points free of non-`(:glance)` types (construct `AnchorMonitor` / enable GPS only from `getInitialView`). Do not call `LayoutSafe` / `UiColors` / `AnchorMonitor` from `AnchorGlanceView` — annotate any glance-only helpers with `(:glance)` or keep the width/palette logic inline. Strings used by the glance view must set `scope="glance"` (or `background`) or `Rez` is unavailable at runtime.
 - Phone companion / internet push are out of MVP unless explicitly requested — if added, update README + AGENTS.md immediately.
 
 ## Build notes

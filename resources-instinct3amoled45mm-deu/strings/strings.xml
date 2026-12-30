@@ -1,0 +1,6 @@
+<!-- Instinct 3 AMOLED 45mm DE: GPS select button -->
+<strings>
+    <string id="HintSetAnchor">GPS: setzen/start</string>
+    <string id="HintAlarmAck">GPS: 60s stumm</string>
+    <string id="GlanceOpen" scope="glance">App öffnen</string>
+</strings>

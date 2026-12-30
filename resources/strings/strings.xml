@@ -3,6 +3,8 @@
 
     <string id="AppName" scope="glance">Anchor Point</string>
     <string id="AppVersion">2.2.1</string>
+    <!-- Glance list title (may be shortened on small/subscreen faces; AppName stays store/manifest name). -->
+    <string id="GlanceTitle" scope="glance">Anchor Point</string>
 
     <string id="TitleSetup">Anchor Point</string>
     <string id="TitleMonitor">Monitoring</string>
@@ -37,9 +39,10 @@
     <string id="MenuRadius">Change radius</string>
 
     <string id="AlarmBody">Outside anchor circle!</string>
-    <string id="NeedGps">Waiting for good GPS</string>
+    <string id="NeedGps">Need good GPS</string>
     <string id="AnchorSet">Anchor set</string>
     <string id="GlanceDetail" scope="glance">Tap to open</string>
+    <string id="GlanceOpen" scope="glance">Open app</string>
 
     <string id="SettingRadiusTitle">Default radius</string>
     <string id="Radius15">15 m</string>

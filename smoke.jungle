@@ -4,6 +4,11 @@ project.manifest = smoke-manifest.xml
 base.sourcePath = source;source-smoke
 base.resourcePath = resources
 # Drop :test and :glance so monkeydo opens getInitialView (no glance chrome).
-base.excludeAnnotations = test;glance
+# Pick one UiColors palette implementation per product (same as monkey.jungle).
+base.excludeAnnotations = test;glance;monoDisplay
+instinct2.excludeAnnotations = test;glance;colorDisplay
+instinct2s.excludeAnnotations = test;glance;colorDisplay
+instinct2x.excludeAnnotations = test;glance;colorDisplay
+instinct3solar45mm.excludeAnnotations = test;glance;colorDisplay
 base.lang.deu = $(base.lang.deu);resources-deu
 base.lang.fre = $(base.lang.fre);resources-fre

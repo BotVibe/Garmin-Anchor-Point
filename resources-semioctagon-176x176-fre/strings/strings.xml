@@ -1,0 +1,16 @@
+<!-- Instinct 2 / 2X / 3 Solar FR: GPS select button + short copy -->
+<strings>
+    <string id="GlanceTitle" scope="glance">Anchor</string>
+    <string id="HintSetAnchor">GPS: démarrer</string>
+    <string id="HintChangeRadius">UP/DOWN: rayon</string>
+    <string id="HintKeepOpen">App ouverte</string>
+    <string id="HintMonitorMenu">MENU: stop</string>
+    <string id="HintAlarmAck">GPS: silence 60s</string>
+    <string id="HintAlarmMenu">MENU: stop</string>
+    <string id="AlarmBody">Hors zone!</string>
+    <string id="HintAlarmMuted">En pause</string>
+    <string id="DistanceLabel">Dist</string>
+    <string id="StatusOk">DEDANS</string>
+    <string id="StatusWarn">DEHORS</string>
+    <string id="GlanceOpen" scope="glance">Ouvrir</string>
+</strings>

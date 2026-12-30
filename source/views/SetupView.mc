@@ -14,35 +14,79 @@ class SetupView extends WatchUi.View {
     }
 
     public function onUpdate(dc as Dc) as Void {
-        var width = dc.getWidth();
-        var height = dc.getHeight();
-        var cx = width / 2;
+        var m = LayoutSafe.forDc(dc);
+        var showNeed = _monitor.shouldShowNeedGps();
+        // Compact Instinct: drop title so UP/DOWN + GPS:set fit under the
+        // subscreen; Keep-open stays colour-watch only.
+        var showTitle = !m.compact;
+        var showKeep = !m.compact;
+        var showRadiusHint = true;
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, height * 8 / 100, Graphics.FONT_SMALL, WatchUi.loadResource(Rez.Strings.TitleSetup) as String, Graphics.TEXT_JUSTIFY_CENTER);
-
-        var gpsText = WatchUi.loadResource(Geo.qualityStringId(_monitor.getAccuracy())) as String;
-        var gpsColor = Graphics.COLOR_LT_GRAY;
-        if (Geo.isFixGood(_monitor.getAccuracy())) {
-            gpsColor = Graphics.COLOR_GREEN;
-        } else if (_monitor.getAccuracy() == Position.QUALITY_POOR) {
-            gpsColor = Graphics.COLOR_YELLOW;
-        } else {
-            gpsColor = Graphics.COLOR_ORANGE;
+        var titleFont = Graphics.FONT_SMALL;
+        var radiusFont = m.compact ? Graphics.FONT_TINY : Graphics.FONT_MEDIUM;
+        // FONT_TINY is ~15–18px tall on Instinct — step must clear glyph boxes.
+        // NeedGps adds a fifth compact line; tighten slightly so the start hint fits.
+        var step = (m.compact && showNeed) ? 16 : 18;
+        var i = 0;
+        var y = 0;
+        var lines = 3; // gps, radius, set
+        if (showTitle) {
+            lines += 1;
         }
-        dc.setColor(gpsColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, height * 22 / 100, Graphics.FONT_TINY, gpsText, Graphics.TEXT_JUSTIFY_CENTER);
+        if (showNeed) {
+            lines += 1;
+        }
+        if (showRadiusHint) {
+            lines += 1;
+        }
+        if (showKeep) {
+            lines += 1;
+        }
 
-        dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_TRANSPARENT);
+        if (showTitle) {
+            y = m.lineY(i, lines, 2);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(m.cx, y, titleFont, WatchUi.loadResource(Rez.Strings.TitleSetup) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            i++;
+        }
+
+        var accuracy = _monitor.getAccuracy();
+        var gpsText = WatchUi.loadResource(Geo.qualityStringId(accuracy)) as String;
+        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        dc.setColor(UiColors.gps(Geo.isFixGood(accuracy), accuracy == Position.QUALITY_POOR), Graphics.COLOR_TRANSPARENT);
+        dc.drawText(m.cx, y, Graphics.FONT_TINY, gpsText, Graphics.TEXT_JUSTIFY_CENTER);
+        i++;
+
+        if (showNeed) {
+            y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+            dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.NeedGps) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            i++;
+        }
+
+        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        dc.setColor(UiColors.accent(), Graphics.COLOR_TRANSPARENT);
         var radiusLine = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-        dc.drawText(cx, height * 36 / 100, Graphics.FONT_MEDIUM, radiusLine, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(m.cx, y, radiusFont, radiusLine, Graphics.TEXT_JUSTIFY_CENTER);
+        i++;
 
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, height * 52 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintChangeRadius) as String, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(cx, height * 60 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintSetAnchor) as String, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(cx, height * 68 / 100, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintKeepOpen) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(UiColors.hint(), Graphics.COLOR_TRANSPARENT);
+        if (showRadiusHint) {
+            y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+            dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintChangeRadius) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            i++;
+        }
+
+        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintSetAnchor) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        i++;
+
+        if (showKeep) {
+            y = m.lineY(i, lines, 2);
+            dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintKeepOpen) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        }
     }
 }

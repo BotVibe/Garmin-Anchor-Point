@@ -3,6 +3,7 @@
 
     <string id="AppName" scope="glance">Anchor Point</string>
     <string id="AppVersion">2.2.1</string>
+    <string id="GlanceTitle" scope="glance">Anchor Point</string>
 
     <string id="TitleSetup">Anchor Point</string>
     <string id="TitleMonitor">Überwachung</string>
@@ -37,9 +38,10 @@
     <string id="MenuRadius">Radius ändern</string>
 
     <string id="AlarmBody">Ankerkreis verlassen!</string>
-    <string id="NeedGps">Warte auf gutes GPS</string>
+    <string id="NeedGps">Gutes GPS nötig</string>
     <string id="AnchorSet">Anker gesetzt</string>
     <string id="GlanceDetail" scope="glance">Tippen</string>
+    <string id="GlanceOpen" scope="glance">App öffnen</string>
 
     <string id="SettingRadiusTitle">Standardradius</string>
     <string id="Radius15">15 m</string>

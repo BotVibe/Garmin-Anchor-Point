@@ -5,7 +5,14 @@ base.resourcePath = resources
 # Strip Run No Evil (:test) and UI-smoke (:smoke) from release/store builds.
 # monkeyc -x is incompatible with -f jungles; exclusions must live here.
 # Unit-test builds use test.jungle (keeps :smoke so seed helpers compile with -t).
-base.excludeAnnotations = test;smoke
+# Default to colour palette helpers; 1-bit MIP products exclude colorDisplay instead.
+base.excludeAnnotations = test;smoke;monoDisplay
+
+# 1-bit black-and-white MIP displays (Instinct Solar / E family in this manifest).
+instinct2.excludeAnnotations = test;smoke;colorDisplay
+instinct2s.excludeAnnotations = test;smoke;colorDisplay
+instinct2x.excludeAnnotations = test;smoke;colorDisplay
+instinct3solar45mm.excludeAnnotations = test;smoke;colorDisplay
 
 # Language overrides (ISO 639-2). Declare the same codes in manifest.xml.
 # Device-specific locales (e.g. resources-fenix7-deu) still resolve via the

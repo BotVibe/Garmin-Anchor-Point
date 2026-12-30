@@ -39,35 +39,37 @@ SCREEN_PHASE = {name: i for i, name in enumerate(SCREENS)}
 
 EXPECT = {
     "glance": {
-        # venu3 glance OCR often drops the title; detail line is enough.
-        "eng": [[r"Tap to open"], [r"Anchor Point", r"Tap|radius"]],
-        "deu": [[r"Tipp"], [r"Anchor Point", r"Tipp|50\s*m"]],
-        "fre": [[r"Toucher"], [r"Anchor Point", r"Toucher|rayon"]],
+        # Touch: Tap/Toucher; button-only Instinct: Open app / Ouvrir.
+        # Require both title-ish + open hint so full-app setup shots cannot pass.
+        "eng": [[r"Tap to open|Open app", r"Anchor|50\s*m"]],
+        "deu": [[r"Tipp|öffnen|offnen", r"Anchor|50\s*m"]],
+        "fre": [[r"Toucher|Ouvrir", r"Anchor|50\s*m"]],
     },
     "setup": {
-        "eng": [[r"Keep app open"]],
-        "deu": [[r"offen lassen|App offen"]],
-        "fre": [[r"garder|ouverte"]],
+        # Colour watches show Keep-open; Instinct compact drops title + Keep-open.
+        "eng": [[r"START:|GPS:"], [r"UP/DOWN"], [r"GPS good|Need good|Radius|set"]],
+        "deu": [[r"START:|GPS:"], [r"UP/DOWN"], [r"GPS gut|nötig|Radius|setzen"]],
+        "fre": [[r"START:|GPS:"], [r"UP/DOWN"], [r"GPS bon|requis|Rayon|démarrer|fixer"]],
     },
     "monitor-inside": {
         # Prefer status word; fall back to seeded distance (colored OCR is flaky).
-        "eng": [[r"INSIDE"], [r"Distance:\s*11\s*m", r"Monitoring|GPS good"]],
-        "deu": [[r"INNERHALB"], [r"(Distanz|Distance):\s*11"]],
-        "fre": [[r"DEDANS"], [r"Distance:\s*11\s*m"]],
+        "eng": [[r"INSIDE"], [r"(Dist|Distance):\s*11"], [r"Radius:\s*50"]],
+        "deu": [[r"DRIN|INNERHALB"], [r"(Dist|Distanz|Distance):\s*11"], [r"Radius:\s*50"]],
+        "fre": [[r"DEDANS"], [r"(Dist|Distance):\s*11"], [r"Rayon:\s*50"]],
     },
     "monitor-outside": {
-        "eng": [[r"OUTSIDE"], [r"Distance:\s*189\s*m", r"Monitoring"]],
-        "deu": [[r"AUSSERHALB|AUßERHALB|AUSSER"], [r"(Distanz|Distance):\s*189"]],
-        "fre": [[r"DEHORS"], [r"Distance:\s*189\s*m"]],
+        "eng": [[r"OUTSIDE"], [r"(Dist|Distance):\s*189"], [r"Radius:\s*50"]],
+        "deu": [[r"RAUS|AUSSERHALB|AUßERHALB|AUSSER"], [r"(Dist|Distanz|Distance):\s*189"], [r"Radius:\s*50"]],
+        "fre": [[r"DEHORS"], [r"(Dist|Distance):\s*189"], [r"Rayon:\s*50"]],
     },
     "alarm": {
-        "eng": [[r"\bALARM\b"], [r"Outside anchor|silence 60"]],
-        "deu": [[r"\bALARM\b"], [r"Ankerkreis|60s stumm"]],
-        "fre": [[r"ALARME"], [r"cercle|60\s*s"]],
+        "eng": [[r"\bALARM\b"], [r"Outside|silence 60|START:|GPS:"]],
+        "deu": [[r"\bALARM\b"], [r"Außerhalb|Ausserhalb|Ankerkreis|60s stumm|START:|GPS:"]],
+        "fre": [[r"ALARME"], [r"Hors zone|ancrage|60\s*s|START:|GPS:"]],
     },
     "mute": {
         "eng": [[r"Alarm paused|paused\s*\d"], [r"Distance:\s*189\s*m", r"paused|OUTSIDE"]],
-        "deu": [[r"pausiert"], [r"(Distanz|Distance):\s*189", r"pausiert|AUSSER"]],
+        "deu": [[r"pausiert|Pausiert"], [r"(Dist|Distanz|Distance):\s*189", r"pausiert|Pausiert|RAUS|AUSSER"]],
         "fre": [[r"Alarme en pause|en pause"], [r"Distance:\s*189", r"pause|DEHORS"]],
     },
     "menu": {
@@ -195,6 +197,7 @@ def write_phase(phase: int):
         "import Toybox.Lang;\n\n"
         "//! Overwritten by scripts/sim_ui_states.py before each single-screen capture.\n"
         "//! 0=setup 1=inside 2=outside 3=alarm 4=mute 5=menu\n"
+        "//! 6=setup-waiting-gps 7=setup-need-gps (refusal message)\n"
         "module SmokePhase {\n"
         f"    const PHASE as Number = {phase};\n"
         "}\n"

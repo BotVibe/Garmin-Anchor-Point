@@ -3,6 +3,7 @@
 
     <string id="AppName" scope="glance">Anchor Point</string>
     <string id="AppVersion">2.2.1</string>
+    <string id="GlanceTitle" scope="glance">Anchor Point</string>
 
     <string id="TitleSetup">Anchor Point</string>
     <string id="TitleMonitor">Surveillance</string>
@@ -37,9 +38,10 @@
     <string id="MenuRadius">Changer le rayon</string>
 
     <string id="AlarmBody">Hors zone d'ancrage!</string>
-    <string id="NeedGps">En attente d'un GPS bon</string>
+    <string id="NeedGps">GPS bon requis</string>
     <string id="AnchorSet">Ancre fixée</string>
     <string id="GlanceDetail" scope="glance">Toucher</string>
+    <string id="GlanceOpen" scope="glance">Ouvrir</string>
 
     <string id="SettingRadiusTitle">Rayon par défaut</string>
     <string id="Radius15">15 m</string>
