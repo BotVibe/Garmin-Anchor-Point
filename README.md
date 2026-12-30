@@ -134,7 +134,7 @@ Manual UI checks (alarm screen / vibration) still need the simulator or a real w
 ```bash
 ./scripts/build-smoke.sh fenix7
 ./scripts/build-smoke.sh venu3
-python3 scripts/sim_ui_states.py   # fenix7+venu3 × eng/deu/fre → smoke-2.2.1/*.png
+python3 scripts/sim_ui_states.py   # fenix7+venu3 × eng/deu/fre → smoke-2.2.2/*.png
 ./scripts/verify-release-builds.sh # every manifest product; assert no smoke symbols
 ```
 

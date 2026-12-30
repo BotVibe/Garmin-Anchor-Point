@@ -47,6 +47,10 @@ Anker, Boot, Drift, GPS, Marine, Sicherheit, Uhrenalarm, Ankerwache
 
 ## Neu in dieser Version
 
+Version 2.2.2:
+
+- Bessere Unterstützung für Instinct-Uhren: Alle Texte sind jetzt lesbar und passen auf den Bildschirm, die GPS-Taste wird richtig benannt, und eine Meldung erscheint, wenn das GPS-Signal noch nicht gut genug ist.
+
 Version 2.2.1:
 
 - Behebt einen Absturz der Glance (Widget-Vorschau). Deutsche und französische Texte passen jetzt besser auf das Uhrendisplay.

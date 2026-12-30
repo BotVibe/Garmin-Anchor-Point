@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-30
+
 ### Fixed
 - Instinct Solar / other 1-bit MIP watches: GPS status, INSIDE/OUTSIDE, mute accents, and related coloured UI used `COLOR_GREEN` / `COLOR_ORANGE` / etc. that map to black on a black background — forced white (and black alarm background) via `UiColors` jungle annotations for `instinct2`, `instinct2s`, `instinct2x`, `instinct3solar45mm`
 - Instinct semi-octagon layout: `LayoutSafe` reserves ~40% top (API or fallback) then uses full width under the circle; compact screens pack from the top, drop setup title + Keep-open / runtime / GPS-quality / alarm-body (keep short UP/DOWN + monitor radius), and shorten status/distance labels; glance uses `GlanceTitle` “Anchor” / “Open app” on non-touch while `AppName` stays **Anchor Point** for the manifest

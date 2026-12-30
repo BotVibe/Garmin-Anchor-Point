@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ART = Path(os.environ.get("SMOKE_ARTIFACT_DIR", "/opt/cursor/artifacts/screenshots/smoke-2.2.1"))
+ART = Path(os.environ.get("SMOKE_ARTIFACT_DIR", "/opt/cursor/artifacts/screenshots/smoke-2.2.2"))
 SDK = Path(
     os.environ.get("CIQ_SDK_HOME")
     or Path.home().joinpath(".Garmin/ConnectIQ/current-sdk.cfg").read_text().strip()
