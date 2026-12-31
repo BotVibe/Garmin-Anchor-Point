@@ -29,9 +29,9 @@ class AnchorGlanceView extends WatchUi.GlanceView {
     }
 
     //! Round colour glances: the content Dc can be wider than the visible
-    //! circle at the title baseline (venu3 content is ~303px while the chord
-    //! near the top is ~160px). Cap title width to that chord so we drop a
-    //! whole trailing word ("Anchor") instead of painting "Anchor Poin".
+    //! circle at the title row (venu3 content is ~303px while the chord
+    //! there is ~205px). Cap title width to that chord so we drop a whole
+    //! trailing word ("Anchor") instead of painting "Anchor Poin".
     (:colorDisplay)
     private function titleFitWidth(dc as Dc, titleY as Number, x as Number) as Number {
         var maxW = textMaxWidth(dc.getWidth());
@@ -40,18 +40,24 @@ class AnchorGlanceView extends WatchUi.GlanceView {
             return maxW;
         }
         var screenW = settings.screenWidth;
+        var screenH = settings.screenHeight;
         var r = screenW / 2;
         // Glance content areas sit near the right of the icon column; estimate
         // the Dc origin as screenW - dcWidth (matches fenix/venu layouts within
-        // ~15px and stays slightly conservative).
+        // ~15px and stays slightly conservative so a too-wide title is dropped
+        // rather than clipped by the round edge).
         var contentLeft = screenW - dc.getWidth();
         if (contentLeft < 0) {
             contentLeft = 0;
         }
-        // First glance row is near the top of the face; treat titleY as abs Y
-        // (contentArea.y is usually 0–13). Slightly high absY only widens the
-        // chord, so underestimating content.y is the safer direction.
-        var absY = titleY;
+        // titleY is local to the glance Dc, not screen Y. Treating titleY
+        // (~6–13) as absolute Y puts the chord at the pole and is far too
+        // narrow — fr255s then drops "Anchor Point" even though it fits.
+        // The glance title sits near 10% of screen height on round faces.
+        var absY = screenH * 10 / 100;
+        if (absY < titleY) {
+            absY = titleY;
+        }
         if (absY < 1) {
             absY = 1;
         }
