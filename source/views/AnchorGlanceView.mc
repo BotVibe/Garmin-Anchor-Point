@@ -27,6 +27,19 @@ class AnchorGlanceView extends WatchUi.GlanceView {
         return (dcWidth * 58) / 100;
     }
 
+    //! Glance list chrome is dark on supported products (system text is white).
+    //! Keep white so Instinct 1-bit stays readable on the black glance strip;
+    //! do not paint our own background (that hid the system selection highlight).
+    (:colorDisplay)
+    private function glanceForeground() as Number {
+        return Graphics.COLOR_WHITE;
+    }
+
+    (:monoDisplay)
+    private function glanceForeground() as Number {
+        return Graphics.COLOR_WHITE;
+    }
+
     public function onUpdate(dc as Dc) as Void {
         var width = dc.getWidth();
         var height = dc.getHeight();
@@ -43,7 +56,11 @@ class AnchorGlanceView extends WatchUi.GlanceView {
             }
         }
 
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        // Erase prior glance pixels without an opaque fill so the system
+        // background / selection highlight shows through the text area.
+        // (Painting COLOR_BLACK here clipped the grey highlight on newer
+        // AMOLED glance lists such as Forerunner 965.)
+        dc.setColor(Graphics.COLOR_TRANSPARENT, Graphics.COLOR_TRANSPARENT);
         dc.clear();
 
         var titleFont = Graphics.FONT_TINY;
@@ -51,7 +68,8 @@ class AnchorGlanceView extends WatchUi.GlanceView {
             titleFont = Graphics.FONT_GLANCE;
         }
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var fg = glanceForeground();
+        dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         // GlanceTitle may be shortened on small/subscreen faces; AppName stays
         // "Anchor Point" for the store/manifest product name.
         // Prefer dropping a whole trailing word (→ "Anchor") over mid-word
@@ -92,7 +110,7 @@ class AnchorGlanceView extends WatchUi.GlanceView {
             + " "
             + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, height * 48 / 100, Graphics.FONT_XTINY, hint, Graphics.TEXT_JUSTIFY_LEFT);
         dc.drawText(x, height * 72 / 100, Graphics.FONT_XTINY, radiusLine, Graphics.TEXT_JUSTIFY_LEFT);
     }
