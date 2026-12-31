@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Small colour round watches (218px fr255s / vivoactive4s; 240px fenix7s / fenix6s / fr245 / fr945): raise `LayoutSafe` bottom pad, pack setup/monitor/alarm from the top on ≤240 colour faces (drop Keep-open + monitor GPS/runtime / alarm body+radius), and use `resources-round-218x218` / `resources-round-240x240` (+ deu/fre) short MENU / menu labels so footer hints clear the round chord
 - Stop menu: on ≤240px colour faces use a centered `StopConfirmView` (Stop / Continue) instead of Menu2, which clipped the second row into the round chord
-- Red alarm / outside / mute screens: force white body/status text (`UiColors.onAlertBg` / `statusWarnOnAlert`) so orange/grey on red stays readable on 64-colour MIP; mute icon + countdown ring keep yellow accent
+- Red alarm / outside / mute screens: force white body/status text (`UiColors.onAlertBg` / `statusWarnOnAlert`) and white mute icon/ring (`muteAccentOnAlert`) so orange/grey on red stays readable on 64-colour MIP
 - Mute countdown ring is icon-sized and labels sit below the arc (no text crossed by the ring)
 - Glance title: prefer dropping a trailing word (“Anchor Point” → “Anchor”) over mid-word truncation (“Anchor Poin”) on narrow glance strips (venu3)
 

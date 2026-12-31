@@ -118,16 +118,16 @@ class MonitorView extends WatchUi.View {
 
         // Keep the countdown ring icon-sized so paused/Distance sit clear below.
         var ringR = muteRingRadius(m);
-        var iconCy = m.top + (m.height * 36) / 100;
+        var iconCy = m.top + (m.height * 34) / 100;
         if (m.smallRound) {
-            iconCy = m.top + (m.height * 28) / 100;
+            iconCy = m.top + (m.height * 26) / 100;
         }
         drawMuteRing(dc, cx, iconCy, m);
         drawMutedSpeakerIcon(dc, cx, iconCy);
 
         var remain = _monitor.getAlarmMuteRemainingSeconds();
         var mutedText = (WatchUi.loadResource(Rez.Strings.HintAlarmMuted) as String) + " " + remain.toString() + (WatchUi.loadResource(Rez.Strings.SecondsUnit) as String);
-        var labelY = iconCy + ringR + 14;
+        var labelY = iconCy + ringR + 18;
         var bandBottom = m.top + m.height;
         if (labelY > bandBottom - 34) {
             labelY = bandBottom - 34;
@@ -147,7 +147,7 @@ class MonitorView extends WatchUi.View {
         if (m.compact) {
             radius = 22;
         } else if (m.smallRound) {
-            radius = (m.width <= 200) ? 22 : 26;
+            radius = (m.width <= 200) ? 20 : 24;
         }
         if (radius < 10) {
             radius = 10;
@@ -170,7 +170,7 @@ class MonitorView extends WatchUi.View {
             return;
         }
 
-        dc.setColor(UiColors.muteAccent(), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.muteAccentOnAlert(), Graphics.COLOR_TRANSPARENT);
         if (dc has :setPenWidth) {
             dc.setPenWidth(3);
         }
@@ -180,7 +180,7 @@ class MonitorView extends WatchUi.View {
     }
 
     private function drawMutedSpeakerIcon(dc as Dc, cx as Number, cy as Number) as Void {
-        dc.setColor(UiColors.muteAccent(), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.muteAccentOnAlert(), Graphics.COLOR_TRANSPARENT);
         if (dc has :setPenWidth) {
             dc.setPenWidth(2);
         }

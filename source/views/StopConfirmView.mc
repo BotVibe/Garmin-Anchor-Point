@@ -26,9 +26,9 @@ class StopConfirmView extends WatchUi.View {
         var cancelLabel = WatchUi.loadResource(Rez.Strings.MenuCancel) as String;
 
         // Two centered rows well clear of the round chord.
-        var y0 = m.top + (m.height * 28) / 100;
-        var y1 = m.top + (m.height * 55) / 100;
-        var font = Graphics.FONT_SMALL;
+        var y0 = m.top + (m.height * 26) / 100;
+        var y1 = m.top + (m.height * 48) / 100;
+        var font = Graphics.FONT_TINY;
 
         drawRow(dc, m.cx, y0, endLabel, font, _selectedEnd);
         drawRow(dc, m.cx, y1, cancelLabel, font, !_selectedEnd);

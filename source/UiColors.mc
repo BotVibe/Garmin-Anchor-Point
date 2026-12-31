@@ -89,9 +89,15 @@ module UiColors {
         return isMonochrome() ? Graphics.COLOR_WHITE : Graphics.COLOR_YELLOW;
     }
 
-    //! Mute icon + countdown ring: keep a warm accent on colour; white on mono.
+    //! Mute icon + countdown ring: yellow on colour (readable on black);
+    //! white when drawn on red (caller may use onAlertBg for labels instead).
     function muteAccent() as Number {
         return isMonochrome() ? Graphics.COLOR_WHITE : Graphics.COLOR_YELLOW;
+    }
+
+    //! Ring/icon on red outside/mute screens — white beats yellow-on-red on 64c MIP.
+    function muteAccentOnAlert() as Number {
+        return Graphics.COLOR_WHITE;
     }
 
     function alarmBackground() as Number {
