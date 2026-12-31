@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `scripts/check-string-layout.py` budgets also cover round 218 / 240 colour family overrides (fr255s / fenix7s) and a venu3 glance first-word check
-- `smoke-manifest.xml` lists small colour screenshot targets (fr255s / fenix7s / fr245 / fr945 / fenix6s / vivoactive4s, …) for the UI harness; `sim_ui_states.py` supports `SMOKE_EXTRA_SCREENS` / `SMOKE_NO_GLANCE`
+- `smoke-manifest.xml` lists small colour screenshot targets (fr255s / fenix7s / fr245 / fr945 / fenix6s / vivoactive4s, …) for the UI harness; `sim_ui_states.py` supports `SMOKE_EXTRA_SCREENS` / `SMOKE_NO_GLANCE`, a per-shot timeout with simulator restart retries, and German glance OCR that still matches `öffnen` when Tesseract drops the umlaut
 
 ## [2.2.2] - 2026-12-30
 

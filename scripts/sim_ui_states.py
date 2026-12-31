@@ -48,7 +48,8 @@ EXPECT = {
         # Touch: Tap/Toucher; button-only Instinct: Open app / Ouvrir.
         # Require both title-ish + open hint so full-app setup shots cannot pass.
         "eng": [[r"Tap to open|Open app", r"Anchor|50\s*m"]],
-        "deu": [[r"Tipp|öffnen|offnen", r"Anchor|50\s*m"]],
+        # Tesseract often drops the umlaut in "öffnen" ("dffnen" / "éffnen").
+        "deu": [[r"Tipp|öffnen|offnen|ffnen", r"Anchor|50\s*m"]],
         "fre": [[r"Toucher|Ouvrir", r"Anchor|50\s*m"]],
     },
     "setup": {
