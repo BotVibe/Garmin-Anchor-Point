@@ -129,7 +129,7 @@ Manual UI checks (alarm screen / vibration) still need the simulator or a real w
 
 ### Deterministic UI screenshots (smoke harness)
 
-`(:smoke)` seed helpers on `AnchorSession` / `AnchorMonitor` plus `source-smoke/` drive setup → inside → outside → alarm → mute → menu without flaky GPS UI automation. They are excluded from release via `monkey.jungle` `base.excludeAnnotations`. The smoke app omits `getGlanceView` so monkeydo opens each seeded full-app view directly (glance screenshots use the release PRG).
+`(:smoke)` seed helpers on `AnchorSession` / `AnchorMonitor` plus `source-smoke/` drive setup → inside → outside → alarm → mute → menu without flaky GPS UI automation. They are excluded from release via `monkey.jungle` `base.excludeAnnotations`. The smoke app omits `getGlanceView` so monkeydo opens each seeded full-app view directly (glance screenshots use the release PRG). Each shot has a hard timeout (`SMOKE_SHOT_TIMEOUT`, default 180s) with up to `SMOKE_SHOT_RETRIES` (default 2) simulator kill/restart retries. OCR reads the face crop and the window crop so Instinct MIP glance hints still match when Tesseract truncates `Open app`.
 
 ```bash
 ./scripts/build-smoke.sh fenix7

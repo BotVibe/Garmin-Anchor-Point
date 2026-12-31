@@ -47,10 +47,11 @@ EXPECT = {
     "glance": {
         # Touch: Tap/Toucher; button-only Instinct: Open app / Ouvrir.
         # Require both title-ish + open hint so full-app setup shots cannot pass.
-        "eng": [[r"Tap to open|Open app", r"Anchor|50\s*m"]],
+        # Instinct MIP glance text is small; Tesseract may stop at "Open a".
+        "eng": [[r"Tap to open|Open app|Open a", r"Anchor|50\s*m"]],
         # Tesseract often drops the umlaut in "öffnen" ("dffnen" / "éffnen").
         "deu": [[r"Tipp|öffnen|offnen|ffnen", r"Anchor|50\s*m"]],
-        "fre": [[r"Toucher|Ouvrir", r"Anchor|50\s*m"]],
+        "fre": [[r"Toucher|Ouvrir|Ouvri", r"Anchor|50\s*m"]],
     },
     "setup": {
         # Colour watches show Keep-open; Instinct compact drops title + Keep-open.
@@ -295,8 +296,11 @@ def save_crop(prefix: str, screen: str) -> tuple[Path, str]:
         full.unlink()
     except OSError:
         pass
-    # OCR the face; artifact is the window crop.
-    return dest, ocr(face_crop(dest))
+    # OCR the face first (less bezel chrome). Also OCR the window crop:
+    # Instinct MIP glance hints ("Open app") sit left of the face crop and
+    # Tesseract often misses them on the tight square alone.
+    face = face_crop(dest)
+    return dest, ocr(face) + "\n" + ocr(dest)
 
 
 def _terminate_proc(proc: subprocess.Popen | None) -> None:
