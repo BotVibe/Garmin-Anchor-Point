@@ -230,13 +230,24 @@ def dismiss_audio_prompts():
             run(["xdotool", "windowkill", wid], check=False)
 
 
-def restart_sim():
+# Hard ceiling per screenshot attempt (paint + OCR loops). On timeout the
+# simulator is killed/restarted and the shot is retried (see capture_*).
+SHOT_TIMEOUT_SEC = int(os.environ.get("SMOKE_SHOT_TIMEOUT", "180"))
+SHOT_RETRIES = int(os.environ.get("SMOKE_SHOT_RETRIES", "2"))
+
+
+def kill_sim():
     run("sudo docker rm -f ciq-sim >/dev/null 2>&1", shell=True)
-    time.sleep(0.5)
+    time.sleep(0.3)
     for name in ("CIQ Simulator", "Activity Audio Prompts"):
         for wid in sh(f"xdotool search --name '{name}'").split():
             if wid.isdigit():
                 run(["xdotool", "windowkill", wid], check=False)
+
+
+def restart_sim():
+    kill_sim()
+    time.sleep(0.5)
     run("xhost +local:root >/dev/null 2>&1", shell=True)
     sdk = str(SDK)
     cmd = (
@@ -287,37 +298,63 @@ def save_crop(prefix: str, screen: str) -> tuple[Path, str]:
     return dest, ocr(face_crop(dest))
 
 
+def _terminate_proc(proc: subprocess.Popen | None) -> None:
+    if proc is None:
+        return
+    try:
+        proc.terminate()
+        proc.wait(timeout=3)
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+
+
 def capture_glance(device: str, loc: str) -> bool:
     """Release PRG shows glance on load (has getGlanceView)."""
     prefix = f"{device}-{loc}"
     release = ROOT / "bin" / f"AnchorPoint-{device}.prg"
     if not release.exists():
         run([str(ROOT / "scripts/build.sh"), device], check=True)
-    restart_sim()
-    proc = subprocess.Popen(
-        "sudo docker exec ciq-sim bash -lc "
-        f"'export PATH=/sdk/bin:$PATH; timeout 35 monkeydo /app/bin/AnchorPoint-{device}.prg {device}'",
-        shell=True,
-        env=ENV,
-    )
-    try:
-        time.sleep(12)
-        ok = False
-        last = ""
-        for _ in range(8):
-            _, last = save_crop(prefix, "glance")
-            if matches(last, "glance", loc):
-                ok = True
-                break
-            time.sleep(0.6)
-        print(f"  [{'PASS' if ok else 'FAIL'}] {prefix} glance: {last[:160]!r}", flush=True)
-        return ok
-    finally:
+    last = ""
+    ok = False
+    attempts = 1 + max(0, SHOT_RETRIES)
+    for attempt in range(1, attempts + 1):
+        proc = None
+        started = time.monotonic()
         try:
-            proc.terminate()
-            proc.wait(timeout=3)
-        except Exception:
-            pass
+            restart_sim()
+            proc = subprocess.Popen(
+                "sudo docker exec ciq-sim bash -lc "
+                f"'export PATH=/sdk/bin:$PATH; timeout {SHOT_TIMEOUT_SEC} "
+                f"monkeydo /app/bin/AnchorPoint-{device}.prg {device}'",
+                shell=True,
+                env=ENV,
+            )
+            time.sleep(8)
+            while time.monotonic() - started < SHOT_TIMEOUT_SEC:
+                dismiss_audio_prompts()
+                _, last = save_crop(prefix, "glance")
+                if matches(last, "glance", loc):
+                    ok = True
+                    break
+                time.sleep(0.6)
+            if ok:
+                break
+            print(
+                f"  [RETRY] {prefix} glance attempt {attempt}/{attempts} "
+                f"timed out or OCR miss after {SHOT_TIMEOUT_SEC}s",
+                flush=True,
+            )
+        except Exception as e:
+            print(f"  [RETRY] {prefix} glance attempt {attempt}/{attempts}: {e}", flush=True)
+        finally:
+            _terminate_proc(proc)
+            # Always tear down — docker monkeydo can outlive the host Popen.
+            kill_sim()
+    print(f"  [{'PASS' if ok else 'FAIL'}] {prefix} glance: {last[:160]!r}", flush=True)
+    return ok
 
 
 def capture_one(device: str, loc: str, screen: str) -> bool:
@@ -325,34 +362,45 @@ def capture_one(device: str, loc: str, screen: str) -> bool:
     prefix = f"{device}-{loc}"
     write_phase(SCREEN_PHASE[screen])
     run([str(ROOT / "scripts/build-smoke.sh"), device], check=True)
-    restart_sim()
-    proc = subprocess.Popen(
-        "sudo docker exec ciq-sim bash -lc "
-        f"'export PATH=/sdk/bin:$PATH; timeout 70 monkeydo /app/bin/AnchorPoint-{device}-smoke.prg {device}'",
-        shell=True,
-        env=ENV,
-    )
-    try:
-        # Direct full-app load; allow a few seconds for first paint / menu push.
-        time.sleep(10 if screen != "menu" else 12)
-        last = ""
-        ok = False
-        for attempt in range(10):
-            dismiss_audio_prompts()
-            _, last = save_crop(prefix, screen)
-            if matches(last, screen, loc):
-                ok = True
-                break
-            # Still on splash / blank? wait longer.
-            time.sleep(1.0)
-        print(f"  [{'PASS' if ok else 'FAIL'}] {prefix} {screen}: {last[:160]!r}", flush=True)
-        return ok
-    finally:
+    last = ""
+    ok = False
+    attempts = 1 + max(0, SHOT_RETRIES)
+    for attempt in range(1, attempts + 1):
+        proc = None
+        started = time.monotonic()
         try:
-            proc.terminate()
-            proc.wait(timeout=3)
-        except Exception:
-            pass
+            restart_sim()
+            proc = subprocess.Popen(
+                "sudo docker exec ciq-sim bash -lc "
+                f"'export PATH=/sdk/bin:$PATH; timeout {SHOT_TIMEOUT_SEC} "
+                f"monkeydo /app/bin/AnchorPoint-{device}-smoke.prg {device}'",
+                shell=True,
+                env=ENV,
+            )
+            # Direct full-app load; allow a few seconds for first paint / menu push.
+            time.sleep(7 if screen != "menu" else 9)
+            while time.monotonic() - started < SHOT_TIMEOUT_SEC:
+                dismiss_audio_prompts()
+                _, last = save_crop(prefix, screen)
+                if matches(last, screen, loc):
+                    ok = True
+                    break
+                time.sleep(1.0)
+            if ok:
+                break
+            print(
+                f"  [RETRY] {prefix} {screen} attempt {attempt}/{attempts} "
+                f"timed out or OCR miss after {SHOT_TIMEOUT_SEC}s",
+                flush=True,
+            )
+        except Exception as e:
+            print(f"  [RETRY] {prefix} {screen} attempt {attempt}/{attempts}: {e}", flush=True)
+        finally:
+            _terminate_proc(proc)
+            # Always tear down — docker monkeydo can outlive the host Popen.
+            kill_sim()
+    print(f"  [{'PASS' if ok else 'FAIL'}] {prefix} {screen}: {last[:160]!r}", flush=True)
+    return ok
 
 
 def capture_pair(device: str, loc: str) -> dict[str, bool]:
@@ -369,6 +417,16 @@ def capture_pair(device: str, loc: str) -> dict[str, bool]:
 
 
 def active_screens() -> list[str]:
+    # SMOKE_ONLY_SCREENS=glance,mute — targeted confirm without the full matrix.
+    only = [s.strip() for s in os.environ.get("SMOKE_ONLY_SCREENS", "").split(",") if s.strip()]
+    if only:
+        out = []
+        for s in only:
+            if s == "glance":
+                continue
+            if s in SCREEN_PHASE and s not in out:
+                out.append(s)
+        return out
     extra = [s.strip() for s in os.environ.get("SMOKE_EXTRA_SCREENS", "").split(",") if s.strip()]
     out = list(SCREENS)
     for s in extra:
@@ -377,11 +435,19 @@ def active_screens() -> list[str]:
     return out
 
 
+def want_glance() -> bool:
+    only = [s.strip() for s in os.environ.get("SMOKE_ONLY_SCREENS", "").split(",") if s.strip()]
+    if only:
+        return "glance" in only
+    return True
+
+
 def main() -> int:
     devices = [d.strip() for d in os.environ.get("SMOKE_DEVICES", "fenix7,venu3").split(",") if d.strip()]
     locales = [l.strip() for l in os.environ.get("SMOKE_LOCALES", "eng,deu,fre").split(",") if l.strip()]
     no_glance = {d.strip() for d in os.environ.get("SMOKE_NO_GLANCE", "").split(",") if d.strip()}
     screens = active_screens()
+    do_glance = want_glance()
     ART.mkdir(parents=True, exist_ok=True)
 
     for d in devices:
@@ -394,8 +460,9 @@ def main() -> int:
             try:
                 set_language(LANG_CODE[loc])
                 res = {}
-                if d in no_glance:
-                    print(f"  [SKIP] {d}-{loc} glance (device has no CIQ glance)", flush=True)
+                if not do_glance or d in no_glance:
+                    if d in no_glance and do_glance:
+                        print(f"  [SKIP] {d}-{loc} glance (device has no CIQ glance)", flush=True)
                     res["glance"] = True  # N/A counts as ok for summary
                 else:
                     res["glance"] = capture_glance(d, loc)
@@ -409,7 +476,7 @@ def main() -> int:
                 summary[f"{d}/{loc}"] = res
             except Exception as e:
                 print(f"  ERROR: {e}", flush=True)
-                summary[f"{d}/{loc}"] = {s: False for s in ["glance"] + screens}
+                summary[f"{d}/{loc}"] = {s: False for s in (["glance"] if do_glance else []) + screens}
 
     write_phase(0)
 

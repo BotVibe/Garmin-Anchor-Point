@@ -127,18 +127,27 @@ class MonitorView extends WatchUi.View {
 
         var remain = _monitor.getAlarmMuteRemainingSeconds();
         var mutedText = (WatchUi.loadResource(Rez.Strings.HintAlarmMuted) as String) + " " + remain.toString() + (WatchUi.loadResource(Rez.Strings.SecondsUnit) as String);
-        var labelY = iconCy + ringR + 18;
+        // drawText Y is the top of the glyph box — step must exceed font
+        // height or "Alarm paused" lands on "Distance" (AMOLED XTINY ≈22–28px).
+        var labelFont = Graphics.FONT_XTINY;
+        var labelH = dc.getFontHeight(labelFont);
+        if (labelH < 14) {
+            labelH = 14;
+        }
+        var labelStep = labelH + 8;
+        // Clear the ring by ~one glyph height below the arc.
+        var labelY = iconCy + ringR + 6;
         var bandBottom = m.top + m.height;
-        if (labelY > bandBottom - 34) {
-            labelY = bandBottom - 34;
+        if (labelY > bandBottom - (labelStep + labelH)) {
+            labelY = bandBottom - (labelStep + labelH);
         }
         dc.setColor(UiColors.onAlertBg(dim), Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, labelY, Graphics.FONT_XTINY, mutedText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, labelY, labelFont, mutedText, Graphics.TEXT_JUSTIFY_CENTER);
 
         var dist = _monitor.getDistanceMeters();
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
         dc.setColor(UiColors.onAlertBg(dim), Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, labelY + 16, Graphics.FONT_XTINY, distText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, labelY + labelStep, labelFont, distText, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function muteRingRadius(m as LayoutSafe.Metrics) as Number {

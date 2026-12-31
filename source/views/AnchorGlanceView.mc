@@ -1,6 +1,7 @@
 import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.WatchUi;
 
@@ -27,6 +28,58 @@ class AnchorGlanceView extends WatchUi.GlanceView {
         return (dcWidth * 58) / 100;
     }
 
+    //! Round colour glances: the content Dc can be wider than the visible
+    //! circle at the title baseline (venu3 content is ~303px while the chord
+    //! near the top is ~160px). Cap title width to that chord so we drop a
+    //! whole trailing word ("Anchor") instead of painting "Anchor Poin".
+    (:colorDisplay)
+    private function titleFitWidth(dc as Dc, titleY as Number, x as Number) as Number {
+        var maxW = textMaxWidth(dc.getWidth());
+        var settings = System.getDeviceSettings();
+        if (settings.screenShape != System.SCREEN_SHAPE_ROUND) {
+            return maxW;
+        }
+        var screenW = settings.screenWidth;
+        var r = screenW / 2;
+        // Glance content areas sit near the right of the icon column; estimate
+        // the Dc origin as screenW - dcWidth (matches fenix/venu layouts within
+        // ~15px and stays slightly conservative).
+        var contentLeft = screenW - dc.getWidth();
+        if (contentLeft < 0) {
+            contentLeft = 0;
+        }
+        // First glance row is near the top of the face; treat titleY as abs Y
+        // (contentArea.y is usually 0–13). Slightly high absY only widens the
+        // chord, so underestimating content.y is the safer direction.
+        var absY = titleY;
+        if (absY < 1) {
+            absY = 1;
+        }
+        if (absY >= r) {
+            return maxW;
+        }
+        var dy = r - absY;
+        var under = (r * r) - (dy * dy);
+        if (under <= 0) {
+            return maxW;
+        }
+        var half = Math.sqrt(under.toFloat());
+        var visRight = r + half;
+        var chordW = (visRight - contentLeft - x - 4).toNumber();
+        if (chordW < 40) {
+            chordW = 40;
+        }
+        if (chordW < maxW) {
+            maxW = chordW;
+        }
+        return maxW;
+    }
+
+    (:monoDisplay)
+    private function titleFitWidth(dc as Dc, titleY as Number, x as Number) as Number {
+        return textMaxWidth(dc.getWidth());
+    }
+
     //! Glance list chrome is dark on supported products (system text is white).
     //! Keep white so Instinct 1-bit stays readable on the black glance strip;
     //! do not paint our own background (that hid the system selection highlight).
@@ -41,10 +94,10 @@ class AnchorGlanceView extends WatchUi.GlanceView {
     }
 
     public function onUpdate(dc as Dc) as Void {
-        var width = dc.getWidth();
         var height = dc.getHeight();
         var x = 2;
-        var maxW = textMaxWidth(width);
+        var titleY = height * 8 / 100;
+        var maxW = titleFitWidth(dc, titleY, x);
 
         if (WatchUi has :getSubscreen) {
             var ss = WatchUi.getSubscreen();
@@ -73,7 +126,8 @@ class AnchorGlanceView extends WatchUi.GlanceView {
         // GlanceTitle may be shortened on small/subscreen faces; AppName stays
         // "Anchor Point" for the store/manifest product name.
         // Prefer dropping a whole trailing word (→ "Anchor") over mid-word
-        // truncation ("Anchor Poin") when the glance strip is narrow (venu3).
+        // truncation ("Anchor Poin") when the visible round chord is narrow
+        // (venu3 title sits above the equator).
         var title = WatchUi.loadResource(Rez.Strings.GlanceTitle) as String;
         while (title.length() > 3 && dc.getTextWidthInPixels(title, titleFont) > maxW) {
             var cut = -1;
@@ -91,7 +145,7 @@ class AnchorGlanceView extends WatchUi.GlanceView {
                 title = title.substring(0, title.length() - 1);
             }
         }
-        dc.drawText(x, height * 8 / 100, titleFont, title, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(x, titleY, titleFont, title, Graphics.TEXT_JUSTIFY_LEFT);
 
         var radius = 50;
         var stored = Application.Properties.getValue("DefaultRadiusMeters");

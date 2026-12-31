@@ -11,8 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Small colour round watches (218px fr255s / vivoactive4s; 240px fenix7s / fenix6s / fr245 / fr945): raise `LayoutSafe` bottom pad, pack setup/monitor/alarm from the top on ≤240 colour faces (drop Keep-open + monitor GPS/runtime / alarm body+radius), space setup lines by font height so title / GPS / radius no longer overlap, and use `resources-round-218x218` / `resources-round-240x240` (+ deu/fre) short MENU / menu labels so footer hints clear the round chord
 - Stop menu: on round colour faces use a centered `StopConfirmView` (Stop / Continue) instead of Menu2, which left-aligns into the round chord and clips Continue (including fenix7 260px); mono / semi-octagon Instinct keeps Menu2
 - Red alarm / outside / mute screens: force white body/status text (`UiColors.onAlertBg` / `statusWarnOnAlert`) and white mute icon/ring (`muteAccentOnAlert`) so orange/grey on red stays readable on 64-colour MIP
-- Mute countdown ring is icon-sized and labels sit below the arc (no text crossed by the ring)
-- Glance title: prefer dropping a trailing word (“Anchor Point” → “Anchor”) over mid-word truncation (“Anchor Poin”) on narrow glance strips (venu3)
+- Mute countdown ring is icon-sized and labels sit below the arc (no text crossed by the ring); mute “Alarm paused” / Distance lines space by `Dc.getFontHeight` so AMOLED XTINY (venu3) no longer overlaps
+- Glance title: fit against the visible round chord at the title baseline (not only `dc.getWidth()`), and prefer dropping a trailing word (“Anchor Point” → “Anchor”) over mid-word clipping (“Anchor Poin”) on top-of-face glance strips (venu3)
 - Glance list: do not paint an opaque black glance background — clear with transparent so the system selection highlight shows through the title/hint/radius text (Forerunner 965-style AMOLED glance lists); text stays white with a transparent fill so prior radius/hint pixels are erased without covering chrome; `getGlanceTheme()` returns `GLANCE_THEME_BLUE` so the selection chrome uses the blue glance theme on API 4.0+ devices
 
 ### Changed
