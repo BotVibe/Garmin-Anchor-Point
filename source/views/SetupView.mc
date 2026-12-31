@@ -33,11 +33,22 @@ class SetupView extends WatchUi.View {
         }
         // FONT_TINY is ~15–18px tall on Instinct — step must clear glyph boxes.
         // NeedGps adds a fifth compact line; tighten slightly so the start hint fits.
-        // Small colour rounds also pack from the top (avoid chord-clipped footers).
+        // Small colour rounds pack from the top; step must clear FONT_SMALL title/radius
+        // (an 18px step overlapped GPS / Radius on 218–240px faces).
         var packTop = m.compact || m.smallRound;
-        var step = (m.compact && showNeed) ? 16 : (m.smallRound ? 18 : 18);
-        if (m.smallRound && showNeed) {
-            step = 17;
+        var step = (m.compact && showNeed) ? 16 : 18;
+        if (m.smallRound) {
+            var titleH = dc.getFontHeight(titleFont);
+            var radiusH = dc.getFontHeight(radiusFont);
+            var gpsH = dc.getFontHeight(Graphics.FONT_TINY);
+            step = titleH;
+            if (radiusH > step) {
+                step = radiusH;
+            }
+            if (gpsH > step) {
+                step = gpsH;
+            }
+            step += 2;
         }
         var i = 0;
         var y = 0;
