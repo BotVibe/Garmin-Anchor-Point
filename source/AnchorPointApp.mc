@@ -50,4 +50,12 @@ class AnchorPointApp extends Application.AppBase {
         return null;
     }
 
+    //! Blue system glance selection / accent chrome (API 4.0+ devices).
+    //! Older products ignore this override; keep transparent glance drawing
+    //! so the themed highlight shows behind title / hint / radius text.
+    (:glance)
+    public function getGlanceTheme() as AppBase.GlanceTheme {
+        return AppBase.GLANCE_THEME_BLUE;
+    }
+
 }
