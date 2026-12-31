@@ -1,5 +1,7 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
+import Toybox.System;
 import Toybox.WatchUi;
 
 //! Safe drawing metrics that keep text off Instinct-style subscreens
@@ -20,6 +22,8 @@ module LayoutSafe {
         public var compact as Boolean = false;
         //! Colour round faces ≤240px: tighter chord — larger bottom pad + short copy.
         public var smallRound as Boolean = false;
+        //! Colour round AMOLED-class faces ≥360px: taller XTINY, narrower footer chord.
+        public var largeRound as Boolean = false;
 
         //! Y for line index when packing from the top with a fixed step.
         public function stackY(index as Number, step as Number) as Number {
@@ -38,6 +42,9 @@ module LayoutSafe {
             if (smallRound) {
                 // Content-band width is inset; ≤200 ≈ 218px face, else 240px.
                 bottomPad = (width <= 200) ? 34 : 30;
+            } else if (largeRound) {
+                // AMOLED FONT_XTINY is ~28–36px; 18px pad drops the footer into the chord.
+                bottomPad = 44;
             }
             if (bottomPad < gapPx) {
                 bottomPad = gapPx;
@@ -47,6 +54,36 @@ module LayoutSafe {
                 usable = height;
             }
             return top + (usable * index) / (count - 1);
+        }
+
+        //! Raise a centered line until its glyph box fits the visible round chord.
+        //! Default ≥260px copy stays full length; only Y moves.
+        public function fitCenteredY(dc as Dc, y as Number, font as Graphics.FontDefinition, text as String) as Number {
+            if (!LayoutSafe.screenIsRound()) {
+                return y;
+            }
+            var screenW = dc.getWidth();
+            var fontH = dc.getFontHeight(font);
+            if (fontH < 12) {
+                fontH = 12;
+            }
+            var textW = dc.getTextWidthInPixels(text, font);
+            var pad = 10;
+            var guard = 0;
+            while ((y > top) && (guard < 80)) {
+                var row = y + fontH - 1;
+                if (row > screenW - 2) {
+                    row = screenW - 2;
+                }
+                var half = LayoutSafe.chordHalf(screenW, row);
+                var visW = ((half * 2.0) - pad).toNumber();
+                if (textW <= visW) {
+                    break;
+                }
+                y -= 2;
+                guard += 1;
+            }
+            return y;
         }
     }
 
@@ -72,6 +109,49 @@ module LayoutSafe {
     }
 
     (:colorDisplay)
+    function colourLargeRound(dcWidth as Number) as Boolean {
+        return dcWidth >= 360;
+    }
+
+    (:monoDisplay)
+    function colourLargeRound(dcWidth as Number) as Boolean {
+        return false;
+    }
+
+    (:colorDisplay)
+    function screenIsRound() as Boolean {
+        return System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND;
+    }
+
+    (:monoDisplay)
+    function screenIsRound() as Boolean {
+        return false;
+    }
+
+    //! Half-width of the round screen chord at screen row y.
+    (:colorDisplay)
+    function chordHalf(screenW as Number, y as Number) as Float {
+        var r = screenW / 2;
+        if (y < 1) {
+            y = 1;
+        }
+        if (y > screenW - 2) {
+            y = screenW - 2;
+        }
+        var dy = r - y;
+        var under = (r * r) - (dy * dy);
+        if (under < 1) {
+            return 0.0;
+        }
+        return Math.sqrt(under.toFloat());
+    }
+
+    (:monoDisplay)
+    function chordHalf(screenW as Number, y as Number) as Float {
+        return (screenW / 2).toFloat();
+    }
+
+    (:colorDisplay)
     function glanceTextMaxWidth(dcWidth as Number) as Number {
         return dcWidth - 4;
     }
@@ -93,6 +173,7 @@ module LayoutSafe {
         m.height = h - (2 * inset);
         m.compact = (w <= 180) || (h <= 180);
         m.smallRound = colourSmallRound(w);
+        m.largeRound = colourLargeRound(w);
 
         var below = reservedTop(h);
         // Belt-and-suspenders: compact Instinct faces always reserve ~40% even if
@@ -147,6 +228,9 @@ module LayoutSafe {
             bottomPct = 14;
         } else if (m.smallRound) {
             bottomPct = (w <= 218) ? 18 : 16;
+        } else if (m.largeRound) {
+            // Keep Keep-open / MENU above the round chord on 360–454px AMOLED.
+            bottomPct = 18;
         }
         var bottom = h - ((h * bottomPct) / 100);
         if (bottom <= m.top + 24) {

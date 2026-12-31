@@ -66,6 +66,8 @@ class AlarmView extends WatchUi.View {
         }
 
         y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
-        dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintAlarmMenu) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        var menuHint = WatchUi.loadResource(Rez.Strings.HintAlarmMenu) as String;
+        y = m.fitCenteredY(dc, y, Graphics.FONT_XTINY, menuHint);
+        dc.drawText(m.cx, y, Graphics.FONT_XTINY, menuHint, Graphics.TEXT_JUSTIFY_CENTER);
     }
 }

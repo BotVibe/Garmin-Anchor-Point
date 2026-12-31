@@ -91,7 +91,9 @@ class MonitorView extends WatchUi.View {
 
         y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintMonitorMenu) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        var menuHint = WatchUi.loadResource(Rez.Strings.HintMonitorMenu) as String;
+        y = m.fitCenteredY(dc, y, Graphics.FONT_XTINY, menuHint);
+        dc.drawText(cx, y, Graphics.FONT_XTINY, menuHint, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawMutedScreen(dc as Dc, m as LayoutSafe.Metrics, cx as Number, cy as Number, width as Number, height as Number, dim as Boolean, outside as Boolean) as Void {

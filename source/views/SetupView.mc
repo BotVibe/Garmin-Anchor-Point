@@ -105,8 +105,9 @@ class SetupView extends WatchUi.View {
         i++;
 
         if (showKeep) {
-            y = m.lineY(i, lines, 2);
-            dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintKeepOpen) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            var keepText = WatchUi.loadResource(Rez.Strings.HintKeepOpen) as String;
+            y = m.fitCenteredY(dc, m.lineY(i, lines, 2), Graphics.FONT_XTINY, keepText);
+            dc.drawText(m.cx, y, Graphics.FONT_XTINY, keepText, Graphics.TEXT_JUSTIFY_CENTER);
         }
     }
 }
