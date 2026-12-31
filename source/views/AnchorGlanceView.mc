@@ -28,62 +28,90 @@ class AnchorGlanceView extends WatchUi.GlanceView {
         return (dcWidth * 58) / 100;
     }
 
-    //! Round colour glances: the content Dc can be wider than the visible
-    //! circle at the title row (venu3 content is ~303px while the chord
-    //! there is ~205px). Cap title width to that chord so we drop a whole
-    //! trailing word ("Anchor") instead of painting "Anchor Poin".
+    private var _textX as Number = 2;
+    private var _titleMaxW as Number = 40;
+
+    //! Half-width of the round screen chord at screen row y.
     (:colorDisplay)
-    private function titleFitWidth(dc as Dc, titleY as Number, x as Number) as Number {
+    private function chordHalf(screenW as Number, y as Number) as Float {
+        var r = screenW / 2;
+        if (y < 1) {
+            y = 1;
+        }
+        if (y > screenW - 2) {
+            y = screenW - 2;
+        }
+        var dy = r - y;
+        var under = (r * r) - (dy * dy);
+        if (under < 1) {
+            return 0.0;
+        }
+        return Math.sqrt(under.toFloat());
+    }
+
+    //! Round colour glances: the content Dc is inset from the screen, and
+    //! titleY is Dc-local. Fit the title to the visible chord at that row
+    //! and shift x right when the default origin would sit outside the
+    //! circle (fenix 8 otherwise paints a clipped "Anchor Point").
+    (:colorDisplay)
+    private function layoutGlanceTitle(dc as Dc, titleY as Number) as Void {
+        var x = 2;
         var maxW = textMaxWidth(dc.getWidth());
         var settings = System.getDeviceSettings();
-        if (settings.screenShape != System.SCREEN_SHAPE_ROUND) {
-            return maxW;
+        if (settings.screenShape == System.SCREEN_SHAPE_ROUND) {
+            var screenW = settings.screenWidth;
+            var screenH = settings.screenHeight;
+            var dcW = dc.getWidth();
+            // Dc origin is not available at runtime. screenW-dcW is the
+            // right-aligned estimate; real origins sit a little further
+            // left (right margin up to ~screenW/16). Use the low estimate
+            // for the left chord and the high estimate for the right chord.
+            var slack = screenW / 16;
+            var contentLeftLow = screenW - dcW - slack;
+            if (contentLeftLow < 0) {
+                contentLeftLow = 0;
+            }
+            var contentLeftHigh = screenW - dcW;
+            if (contentLeftHigh < 0) {
+                contentLeftHigh = 0;
+            }
+            // titleY is Dc-local. The glance title sits near 10% of screen
+            // height on round faces; using local titleY as screen Y is too
+            // close to the pole and drops "Anchor Point" on small rounds.
+            var absY = screenH * 10 / 100;
+            if (absY < titleY) {
+                absY = titleY;
+            }
+            var half = chordHalf(screenW, absY);
+            var r = screenW / 2;
+            var visLeft = r - half;
+            var visRight = r + half;
+            var pad = 4;
+            var minX = (visLeft + pad - contentLeftLow).toNumber();
+            if (minX > x) {
+                x = minX;
+            }
+            var rightLimit = (visRight - pad - contentLeftHigh).toNumber();
+            var chordW = rightLimit - x;
+            if (chordW < 40) {
+                chordW = 40;
+            }
+            if (chordW < maxW) {
+                maxW = chordW;
+            }
+            var dcLimit = dcW - x - 2;
+            if (dcLimit < maxW) {
+                maxW = dcLimit;
+            }
         }
-        var screenW = settings.screenWidth;
-        var screenH = settings.screenHeight;
-        var r = screenW / 2;
-        // Glance content areas sit near the right of the icon column; estimate
-        // the Dc origin as screenW - dcWidth (matches fenix/venu layouts within
-        // ~15px and stays slightly conservative so a too-wide title is dropped
-        // rather than clipped by the round edge).
-        var contentLeft = screenW - dc.getWidth();
-        if (contentLeft < 0) {
-            contentLeft = 0;
-        }
-        // titleY is local to the glance Dc, not screen Y. Treating titleY
-        // (~6–13) as absolute Y puts the chord at the pole and is far too
-        // narrow — fr255s then drops "Anchor Point" even though it fits.
-        // The glance title sits near 10% of screen height on round faces.
-        var absY = screenH * 10 / 100;
-        if (absY < titleY) {
-            absY = titleY;
-        }
-        if (absY < 1) {
-            absY = 1;
-        }
-        if (absY >= r) {
-            return maxW;
-        }
-        var dy = r - absY;
-        var under = (r * r) - (dy * dy);
-        if (under <= 0) {
-            return maxW;
-        }
-        var half = Math.sqrt(under.toFloat());
-        var visRight = r + half;
-        var chordW = (visRight - contentLeft - x - 4).toNumber();
-        if (chordW < 40) {
-            chordW = 40;
-        }
-        if (chordW < maxW) {
-            maxW = chordW;
-        }
-        return maxW;
+        _textX = x;
+        _titleMaxW = maxW;
     }
 
     (:monoDisplay)
-    private function titleFitWidth(dc as Dc, titleY as Number, x as Number) as Number {
-        return textMaxWidth(dc.getWidth());
+    private function layoutGlanceTitle(dc as Dc, titleY as Number) as Void {
+        _textX = 2;
+        _titleMaxW = textMaxWidth(dc.getWidth());
     }
 
     //! Glance list chrome is dark on supported products (system text is white).
@@ -101,14 +129,15 @@ class AnchorGlanceView extends WatchUi.GlanceView {
 
     public function onUpdate(dc as Dc) as Void {
         var height = dc.getHeight();
-        var x = 2;
         var titleY = height * 8 / 100;
-        var maxW = titleFitWidth(dc, titleY, x);
+        layoutGlanceTitle(dc, titleY);
+        var x = _textX;
+        var maxW = _titleMaxW;
 
         if (WatchUi has :getSubscreen) {
             var ss = WatchUi.getSubscreen();
             if (ss != null && ss.y < (height / 2)) {
-                var limit = ss.x - 4;
+                var limit = ss.x - x - 4;
                 if (limit > 40 && limit < maxW) {
                     maxW = limit;
                 }
@@ -148,7 +177,9 @@ class AnchorGlanceView extends WatchUi.GlanceView {
             if (cut > 0) {
                 title = title.substring(0, cut);
             } else {
-                title = title.substring(0, title.length() - 1);
+                // Keep the first word intact; mid-word chops ("Anch") are worse
+                // than a tight but complete "Anchor".
+                break;
             }
         }
         dc.drawText(x, titleY, titleFont, title, Graphics.TEXT_JUSTIFY_LEFT);
