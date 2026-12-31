@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Small colour round watches (218px fr255s / vivoactive4s; 240px fenix7s / fenix6s / fr245 / fr945): raise `LayoutSafe` bottom pad, drop Keep-open + monitor GPS/runtime / alarm body+radius lines on ≤240 colour faces, and use `resources-round-218x218` / `resources-round-240x240` (+ deu/fre) short MENU / menu labels so footer hints and Menu2 Continue are not clipped by the round chord
+- Stop menu: omit Menu2 title on ≤240px screens so the Continue / Fortsetzen / Continuer row stays visible
+- Red alarm / outside / mute screens: force white body/status text (`UiColors.onAlertBg` / `statusWarnOnAlert`) so orange/grey on red stays readable on 64-colour MIP; mute icon + countdown ring keep yellow accent
+- Mute countdown ring is icon-sized and labels sit below the arc (no text crossed by the ring)
+- Glance title: prefer dropping a trailing word (“Anchor Point” → “Anchor”) over mid-word truncation (“Anchor Poin”) on narrow glance strips (venu3)
+
+### Changed
+- `scripts/check-string-layout.py` budgets also cover round 218 / 240 colour family overrides (fr255s / fenix7s) and a venu3 glance first-word check
+
 ## [2.2.2] - 2026-12-30
 
 ### Fixed

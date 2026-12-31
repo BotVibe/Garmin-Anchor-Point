@@ -1,0 +1,10 @@
+<!-- Colour round 240×240 DE -->
+<strings>
+    <string id="HintKeepOpen">App offen lassen</string>
+    <string id="HintMonitorMenu">MENÜ: stop</string>
+    <string id="HintAlarmMenu">MENÜ: stop</string>
+    <string id="HintAlarmAck">START: 60s stumm</string>
+    <string id="MenuEnd">Beenden</string>
+    <string id="MenuCancel">Fortsetzen</string>
+    <string id="AlarmBody">Außerhalb!</string>
+</strings>

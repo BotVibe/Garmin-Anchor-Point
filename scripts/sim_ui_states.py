@@ -35,7 +35,13 @@ SCREENS = [
     "mute",
     "menu",
 ]
+# Optional extra setup states (smoke phases 6/7) — include via SMOKE_EXTRA_SCREENS.
+EXTRA_SCREENS = {
+    "setup-waiting-gps": 6,
+    "setup-need-gps": 7,
+}
 SCREEN_PHASE = {name: i for i, name in enumerate(SCREENS)}
+SCREEN_PHASE.update(EXTRA_SCREENS)
 
 EXPECT = {
     "glance": {
@@ -63,19 +69,32 @@ EXPECT = {
         "fre": [[r"DEHORS"], [r"(Dist|Distance):\s*189"], [r"Rayon:\s*50"]],
     },
     "alarm": {
-        "eng": [[r"\bALARM\b"], [r"Outside|silence 60|START:|GPS:"]],
-        "deu": [[r"\bALARM\b"], [r"Außerhalb|Ausserhalb|Ankerkreis|60s stumm|START:|GPS:"]],
-        "fre": [[r"ALARME"], [r"Hors zone|ancrage|60\s*s|START:|GPS:"]],
+        # Dense ≤240 colour drops AlarmBody — match ack/menu/distance instead.
+        "eng": [[r"\bALARM\b"], [r"Outside|silence|START:|GPS:|Distance|MENU"]],
+        "deu": [[r"\bALARM\b"], [r"Außerhalb|Ausserhalb|Ankerkreis|stumm|START:|GPS:|Dist|MENÜ"]],
+        "fre": [[r"ALARME"], [r"Hors zone|ancrage|silence|60\s*s|START:|GPS:|Distance|MENU"]],
     },
     "mute": {
-        "eng": [[r"Alarm paused|paused\s*\d"], [r"Distance:\s*189\s*m", r"paused|OUTSIDE"]],
+        # Full: "Alarm paused"; round-218 short: "Paused" / "Pausiert" / "En pause".
+        "eng": [[r"Alarm paused|paused\s*\d|Paused\s*\d"], [r"Distance:\s*189\s*m", r"paused|Paused|OUTSIDE"]],
         "deu": [[r"pausiert|Pausiert"], [r"(Dist|Distanz|Distance):\s*189", r"pausiert|Pausiert|RAUS|AUSSER"]],
-        "fre": [[r"Alarme en pause|en pause"], [r"Distance:\s*189", r"pause|DEHORS"]],
+        "fre": [[r"Alarme en pause|en pause|En pause"], [r"Distance:\s*189", r"pause|DEHORS"]],
     },
     "menu": {
-        "eng": [[r"Stop surveillance"]],
-        "deu": [[r"beenden|Überwachung|Uberwachung|Uberw"]],
+        # Full colour (≥260): "Stop surveillance"; round ≤240 overrides: "Stop" / "Beenden" / "Arrêter".
+        "eng": [[r"Stop surveillance|^\s*Stop\b|Continue"]],
+        "deu": [[r"beenden|Beenden|Überwachung|Uberwachung|Uberw|Fortsetzen"]],
         "fre": [[r"Arrêter|Arreter|surveillance|Continuer"]],
+    },
+    "setup-waiting-gps": {
+        "eng": [[r"START:|GPS:"], [r"Acquiring|Radius|UP/DOWN"]],
+        "deu": [[r"START:|GPS:"], [r"empfangen|Radius|UP/DOWN"]],
+        "fre": [[r"START:|GPS:"], [r"Acquisition|Rayon|UP/DOWN"]],
+    },
+    "setup-need-gps": {
+        "eng": [[r"Need good GPS|GPS OK|START:|GPS:"]],
+        "deu": [[r"nötig|GPS OK|START:|GPS:"]],
+        "fre": [[r"requis|GPS OK|START:|GPS:"]],
     },
 }
 
@@ -349,9 +368,20 @@ def capture_pair(device: str, loc: str) -> dict[str, bool]:
     return res
 
 
+def active_screens() -> list[str]:
+    extra = [s.strip() for s in os.environ.get("SMOKE_EXTRA_SCREENS", "").split(",") if s.strip()]
+    out = list(SCREENS)
+    for s in extra:
+        if s in EXTRA_SCREENS and s not in out:
+            out.append(s)
+    return out
+
+
 def main() -> int:
     devices = [d.strip() for d in os.environ.get("SMOKE_DEVICES", "fenix7,venu3").split(",") if d.strip()]
     locales = [l.strip() for l in os.environ.get("SMOKE_LOCALES", "eng,deu,fre").split(",") if l.strip()]
+    no_glance = {d.strip() for d in os.environ.get("SMOKE_NO_GLANCE", "").split(",") if d.strip()}
+    screens = active_screens()
     ART.mkdir(parents=True, exist_ok=True)
 
     for d in devices:
@@ -362,10 +392,24 @@ def main() -> int:
         for d in devices:
             print(f"\n===== {d} / {loc} =====", flush=True)
             try:
-                summary[f"{d}/{loc}"] = capture_pair(d, loc)
+                set_language(LANG_CODE[loc])
+                res = {}
+                if d in no_glance:
+                    print(f"  [SKIP] {d}-{loc} glance (device has no CIQ glance)", flush=True)
+                    res["glance"] = True  # N/A counts as ok for summary
+                else:
+                    res["glance"] = capture_glance(d, loc)
+                for screen in screens:
+                    try:
+                        res[screen] = capture_one(d, loc, screen)
+                    except Exception as e:
+                        print(f"  [FAIL] {d}-{loc} {screen}: ERROR {e}", flush=True)
+                        res[screen] = False
+                write_phase(0)
+                summary[f"{d}/{loc}"] = res
             except Exception as e:
                 print(f"  ERROR: {e}", flush=True)
-                summary[f"{d}/{loc}"] = {s: False for s in ["glance"] + SCREENS}
+                summary[f"{d}/{loc}"] = {s: False for s in ["glance"] + screens}
 
     write_phase(0)
 

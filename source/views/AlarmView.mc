@@ -18,23 +18,26 @@ class AlarmView extends WatchUi.View {
 
     public function onUpdate(dc as Dc) as Void {
         var m = LayoutSafe.forDc(dc);
-        // Compact: ALARM, dist, GPS ack, menu (drop body / radius / UP/DOWN).
+        // Compact / small colour: ALARM, dist, ack, menu (drop body / radius / UP/DOWN).
+        var dense = m.compact || m.smallRound;
         var step = 18;
         var i = 0;
         var y = 0;
-        var lines = m.compact ? 4 : 7;
+        var lines = dense ? 4 : 7;
 
         var bg = UiColors.alarmBackground();
         dc.setColor(bg, bg);
         dc.clear();
 
-        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        // Alarm chrome is always white on red (or white on black mono).
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var titleFont = m.compact ? Graphics.FONT_TINY : Graphics.FONT_MEDIUM;
+
+        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        var titleFont = (m.compact || m.smallRound) ? Graphics.FONT_TINY : Graphics.FONT_MEDIUM;
         dc.drawText(m.cx, y, titleFont, WatchUi.loadResource(Rez.Strings.TitleAlarm) as String, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
 
-        if (!m.compact) {
+        if (!dense) {
             dc.drawText(m.cx, m.lineY(i, lines, 2), Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.AlarmBody) as String, Graphics.TEXT_JUSTIFY_CENTER);
             i++;
         }
@@ -42,11 +45,11 @@ class AlarmView extends WatchUi.View {
         var dist = _monitor.getDistanceMeters();
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
         y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
-        var distFont = m.compact ? Graphics.FONT_XTINY : Graphics.FONT_SMALL;
+        var distFont = m.compact ? Graphics.FONT_XTINY : (m.smallRound ? Graphics.FONT_TINY : Graphics.FONT_SMALL);
         dc.drawText(m.cx, y, distFont, distText, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
 
-        if (!m.compact) {
+        if (!dense) {
             var radiusText = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
             dc.drawText(m.cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, radiusText, Graphics.TEXT_JUSTIFY_CENTER);
             i++;
@@ -56,7 +59,7 @@ class AlarmView extends WatchUi.View {
         dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintAlarmAck) as String, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
 
-        if (!m.compact) {
+        if (!dense) {
             dc.drawText(m.cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintAlarmRadius) as String, Graphics.TEXT_JUSTIFY_CENTER);
             i++;
         }

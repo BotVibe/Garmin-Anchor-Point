@@ -18,8 +18,9 @@ class SetupView extends WatchUi.View {
         var showNeed = _monitor.shouldShowNeedGps();
         // Compact Instinct: drop title so UP/DOWN + GPS:set fit under the
         // subscreen; Keep-open stays colour-watch only.
+        // Small colour rounds (≤240): keep title, drop Keep-open (footer chord).
         var showTitle = !m.compact;
-        var showKeep = !m.compact;
+        var showKeep = !m.compact && !m.smallRound;
         var showRadiusHint = true;
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
@@ -27,6 +28,9 @@ class SetupView extends WatchUi.View {
 
         var titleFont = Graphics.FONT_SMALL;
         var radiusFont = m.compact ? Graphics.FONT_TINY : Graphics.FONT_MEDIUM;
+        if (m.smallRound && !m.compact) {
+            radiusFont = Graphics.FONT_SMALL;
+        }
         // FONT_TINY is ~15–18px tall on Instinct — step must clear glyph boxes.
         // NeedGps adds a fifth compact line; tighten slightly so the start hint fits.
         var step = (m.compact && showNeed) ? 16 : 18;

@@ -44,6 +44,8 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 | `resources/strings/strings.xml` | English (default) UI + settings strings |
 | `resources-deu/strings/strings.xml` | German overrides |
 | `resources-fre/strings/strings.xml` | French overrides |
+| `resources-round-218x218/` (+ `-deu`/`-fre`) | Short MENU/menu copy for colour 218×218 |
+| `resources-round-240x240/` (+ `-deu`/`-fre`) | Short MENU/menu copy for colour 240×240 |
 | `resources/settings/*` | Default radius + alarm style settings (`@Strings.*` titles/list entries) |
 | `manifest.xml` | App id, products, `Positioning`, languages `eng`/`deu`/`fre` |
 | `monkey.jungle` | Release/store build; `base.excludeAnnotations = test;smoke` |
@@ -55,7 +57,7 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 | `scripts/test.sh` | String parity + manifest languages + layout budgets + unit-test build (`-t`) + `monkeydo -t` |
 | `scripts/check-string-parity.sh` | Bidirectional string-id check eng↔deu↔fre |
 | `scripts/check-manifest-languages.sh` | Fails if a `resources-<lang>` is missing from `manifest.xml` languages |
-| `scripts/check-string-layout.py` | eng/deu/fre on-watch/settings width budgets (fenix7/venu3) |
+| `scripts/check-string-layout.py` | eng/deu/fre on-watch/settings width budgets (fenix7/venu3 + round 218/240 + Instinct 176) |
 | `scripts/sim_ui_states.py` | Deterministic EN/DE/FR screenshots via smoke harness (fenix7 + venu3) |
 | `scripts/sim_smoke.py` | Optional simulator smoke (force-locale bake + OCR menus) |
 | `scripts/sim_locale_shots.py` | Trilingual screenshots via `~/.Garmin/ConnectIQ/simulator.ini` `Language=` (0≈eng, 6=fre, 7=deu) |
@@ -83,13 +85,15 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 - Start monitoring only when GPS quality is `QUALITY_GOOD` (`Geo.isFixGood`); `QUALITY_USABLE` is not enough. A refused start shows `NeedGps` on the setup screen (plus the error tone).
 - 1-bit MIP products in this manifest (`instinct2`, `instinct2s`, `instinct2x`, `instinct3solar45mm`) must use `UiColors` white/black so status/GPS/mute UI stays readable; colour devices keep green/yellow/orange/blue. Jungle `excludeAnnotations` picks `monoDisplay` vs `colorDisplay`.
 - Instinct semi-octagon faces: lay out text with `LayoutSafe` below `WatchUi.getSubscreen()` (or a compact ~40% reserved-top fallback when the API returns null). Once content packs fully below the circle, use the full inset width (do not squeeze into a left column — that clips DE/FR on the left bezel). Compact Instinct screens drop the setup title + Keep-open / runtime / GPS-quality / alarm-body lines (keep short UP/DOWN + monitor radius) and pack from the top so labels fit without overlap or bottom clipping.
-- `AppName` is always **Anchor Point** (manifest / store). Glance strip uses `GlanceTitle` (short “Anchor” on semioctagon faces).
-- Select hints: colour watches use `START:` except Instinct 3 AMOLED (`resources-instinct3amoled45mm`) which uses `GPS:` while keeping the colour layout. Semioctagon MIP overrides (`resources-semioctagon-176x176` / `163x156` + lang) use `GPS:` plus shorter AlarmBody/menu/keep-open/status/distance copy. Do not shorten the default colour-watch strings.
+- Colour round ≤240px (`LayoutSafe.smallRound`): larger bottom pad; drop Keep-open + monitor GPS/runtime + alarm body/radius/UP-DOWN lines; short footer/menu copy in `resources-round-218x218` / `resources-round-240x240` (+ lang). Larger colour faces (fenix7 / venu3, …) keep the full default wording and line set.
+- Red outside/alarm/mute chrome uses white status/body text (`UiColors.onAlertBg` / `statusWarnOnAlert`); mute icon + ring keep yellow. Mute ring is icon-sized so paused/Distance sit below the arc.
+- `AppName` is always **Anchor Point** (manifest / store). Glance strip uses `GlanceTitle` (short “Anchor” on semioctagon faces; runtime drops a trailing word before mid-word truncation on narrow strips such as venu3).
+- Select hints: colour watches use `START:` except Instinct 3 AMOLED (`resources-instinct3amoled45mm`) which uses `GPS:` while keeping the colour layout. Semioctagon MIP overrides (`resources-semioctagon-176x176` / `163x156` + lang) use `GPS:` plus shorter AlarmBody/menu/keep-open/status/distance copy. Do not shorten the default colour-watch strings for ≥260px faces.
 - Glance: `GlanceDetail` (“Tap to open”) only on touch screens; non-touch uses `GlanceOpen` (“Open app”). Draw `GlanceTitle` (not `AppName`) as the glance heading.
 - Alarm style setting (`AlarmMode`): 0 = tone + vibrate (default), 1 = tone only, 2 = vibrate only.
 - Alarm pulse plays `Attention.TONE_LOUD_BEEP` before vibrate (tone-first; avoid `TONE_ALARM`, which is often silent for CIQ apps). System Alert Tones must be On for sound outside a FIT activity.
 - Acknowledge snoozes re-alarm for 60 s while still outside; mute UI shows yellow muted-speaker + CCW countdown ring; display stays full during mute/alarm.
-- Stop menu labels: **Stop surveillance** / **Continue** (short cancel label so Menu2 fits round 260px bezels; DE/FR similarly abbreviated).
+- Stop menu labels: **Stop surveillance** / **Continue** (short cancel label so Menu2 fits round 260px bezels; DE/FR similarly abbreviated). On ≤240px colour faces the Menu2 title is omitted and round-* overrides further shorten Stop/Continue so the second row is not chord-clipped.
 - Monitoring display idle: full for 30 s, visual dim, then black/off at 40 s; first tap while off only wakes.
 - No FIT / activity recording — end session simply stops monitoring.
 - App must remain open while monitoring; do not promise background geofencing unless Connect IQ capabilities change and docs are updated.

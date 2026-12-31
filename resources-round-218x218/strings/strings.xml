@@ -1,0 +1,12 @@
+<!-- Colour round 218×218 (fr255s, vivoactive4s, …): short footer / menu copy -->
+<strings>
+    <string id="HintKeepOpen">Keep app open</string>
+    <string id="HintMonitorMenu">MENU: stop</string>
+    <string id="HintAlarmMenu">MENU: stop</string>
+    <string id="HintAlarmAck">START: silence</string>
+    <string id="HintAlarmMuted">Paused</string>
+    <string id="MenuStopTitle">Surveillance</string>
+    <string id="MenuEnd">Stop</string>
+    <string id="MenuCancel">Continue</string>
+    <string id="AlarmBody">Outside!</string>
+</strings>

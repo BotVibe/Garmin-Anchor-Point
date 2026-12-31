@@ -2,6 +2,7 @@ import Toybox.Application;
 import Toybox.Attention;
 import Toybox.Lang;
 import Toybox.Position;
+import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
@@ -271,7 +272,14 @@ class AnchorMonitor {
     }
 
     public function openStopMenu() as Void {
-        var menu = new WatchUi.Menu2({:title => WatchUi.loadResource(Rez.Strings.MenuStopTitle) as String});
+        // Menu2 title + 2 rows clips the Continue item on ≤240 round faces;
+        // omit the title there (short MenuEnd/MenuCancel still come from Rez).
+        var title = WatchUi.loadResource(Rez.Strings.MenuStopTitle) as String;
+        var settings = System.getDeviceSettings();
+        if (settings.screenWidth <= 240) {
+            title = "";
+        }
+        var menu = new WatchUi.Menu2({:title => title});
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuEnd) as String, null, :end, null));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuCancel) as String, null, :cancel, null));
         WatchUi.pushView(menu, new $.StopMenuDelegate(self), WatchUi.SLIDE_UP);

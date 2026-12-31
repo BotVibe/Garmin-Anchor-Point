@@ -2,8 +2,10 @@
 """Static layout budget check for eng/deu/fre on-watch strings.
 
 Estimates pixel width with a conservative monospace-ish budget and fails if
-hint/title/menu strings would exceed the usable width on round 260px (fenix7),
-round 454px (venu3), or Instinct semi-octagon 176×176 (family overrides).
+hint/title/menu strings would exceed the usable width on:
+  - round 260px (fenix7) / 454px (venu3) — default colour copy
+  - round 218px / 240px colour — family overrides (resources-round-*)
+  - Instinct semi-octagon 176×176 — family overrides
 """
 from __future__ import annotations
 
@@ -23,6 +25,17 @@ FAMILY_OVERRIDES = {
     "deu": ROOT / "resources-semioctagon-176x176-deu/strings/strings.xml",
     "fre": ROOT / "resources-semioctagon-176x176-fre/strings/strings.xml",
 }
+# Colour round ≤240: shorter footer / menu copy.
+ROUND_218_OVERRIDES = {
+    "eng": ROOT / "resources-round-218x218/strings/strings.xml",
+    "deu": ROOT / "resources-round-218x218-deu/strings/strings.xml",
+    "fre": ROOT / "resources-round-218x218-fre/strings/strings.xml",
+}
+ROUND_240_OVERRIDES = {
+    "eng": ROOT / "resources-round-240x240/strings/strings.xml",
+    "deu": ROOT / "resources-round-240x240-deu/strings/strings.xml",
+    "fre": ROOT / "resources-round-240x240-fre/strings/strings.xml",
+}
 
 PX = {"xtiny": 7.0, "tiny": 8.5, "small": 10.0, "medium": 12.0}
 
@@ -31,12 +44,22 @@ COLOR_DEVICES = {
     "fenix7": 260 * 0.72,
     "venu3": 454 * 0.72,
 }
+# Small colour rounds use family overrides + tighter chord budgets.
+ROUND_218_DEVICES = {
+    "fr255s": 218 * 0.72,
+}
+ROUND_240_DEVICES = {
+    "fenix7s": 240 * 0.72,
+}
 # Instinct semi-octagon: family overrides. Content packs below the subscreen
 # so nearly full width is usable; glance AppName uses a tighter check.
 INSTINCT_DEVICES = {
     "instinct3solar45mm": 176 * 0.82,
 }
 INSTINCT_GLANCE_WIDTH = 176 * 0.58
+# venu3 glance strip is wide in px but FONT_GLANCE is large — budget "Anchor"
+# (word-boundary fallback) as well as full GlanceTitle on the default check.
+VENU3_GLANCE_WIDTH = 160.0
 
 WATCH_BUDGET = {
     "TitleSetup": "small",
@@ -71,7 +94,13 @@ LIST_BUDGET = {
     "AlarmModeTone": "tiny",
     "AlarmModeVibrate": "tiny",
 }
-LIST_WIDTH = {"fenix7": 220.0, "venu3": 360.0}
+LIST_WIDTH = {
+    "fenix7": 220.0,
+    "venu3": 360.0,
+    # Settings list entries still use default copy; menu rows use round-* shorts.
+    "fr255s": 175.0,
+    "fenix7s": 180.0,
+}
 
 
 def load_strings(path: Path) -> dict[str, str]:
@@ -109,6 +138,11 @@ def main() -> int:
                 continue
             text = strings[sid]
             if not text.strip():
+                # Empty MenuStopTitle is intentional on ≤240 Menu2 (runtime clears it);
+                # allow empty only for that id when checking small-round list budgets.
+                if sid == "MenuStopTitle" and kind.startswith("list-small"):
+                    print(f"  OK   {kind}: MenuStopTitle empty (Menu2 title omitted)")
+                    continue
                 print(f"  FAIL empty {sid}")
                 fail += 1
                 continue
@@ -126,7 +160,53 @@ def main() -> int:
         base = load_strings(path)
         print(f"== {loc} colour ({path.relative_to(ROOT)}) ==")
         check(loc, base, WATCH_BUDGET, COLOR_DEVICES, "watch")
-        check(loc, base, LIST_BUDGET, LIST_WIDTH, "list")
+        check(
+            loc,
+            base,
+            LIST_BUDGET,
+            {"fenix7": LIST_WIDTH["fenix7"], "venu3": LIST_WIDTH["venu3"]},
+            "list",
+        )
+
+        # GlanceTitle must fit the narrowest colour glance strip (venu3 FONT_GLANCE).
+        glance = base.get("GlanceTitle", "")
+        gw = est_width(glance, "tiny")
+        # Word-boundary fallback leaves the first word when full title is too wide.
+        first = glance.split(" ")[0] if glance else ""
+        fw = est_width(first, "tiny")
+        if fw > VENU3_GLANCE_WIDTH:
+            print(
+                f"  FAIL glance venu3: GlanceTitle first word {first!r} ~{fw:.0f}px > {VENU3_GLANCE_WIDTH:.0f}px"
+            )
+            fail += 1
+        else:
+            print(
+                f"  OK   glance venu3: GlanceTitle {glance!r} first-word ~{fw:.0f}px / {VENU3_GLANCE_WIDTH:.0f}px (full ~{gw:.0f}px)"
+            )
+
+        # Small colour rounds: merge family overrides.
+        for label, ov_map, devices, list_device in (
+            ("round-218", ROUND_218_OVERRIDES, ROUND_218_DEVICES, "fr255s"),
+            ("round-240", ROUND_240_OVERRIDES, ROUND_240_DEVICES, "fenix7s"),
+        ):
+            ov_path = ov_map[loc]
+            merged = dict(base)
+            merged.update(load_strings(ov_path))
+            print(f"== {loc} {label} ({ov_path.relative_to(ROOT)}) ==")
+            check(loc, merged, WATCH_BUDGET, devices, "watch")
+            check(
+                loc,
+                merged,
+                LIST_BUDGET,
+                {list_device: LIST_WIDTH[list_device]},
+                f"list-small-{label}",
+            )
+            app = merged.get("AppName", "")
+            if app != "Anchor Point":
+                print(f"  FAIL {label} AppName must stay 'Anchor Point', got {app!r}")
+                fail += 1
+            else:
+                print(f"  OK   {label} AppName stays 'Anchor Point'")
 
         ov_path = FAMILY_OVERRIDES[loc]
         merged = dict(base)

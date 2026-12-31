@@ -39,43 +39,48 @@ class MonitorView extends WatchUi.View {
         }
 
         // Compact: status + dist + radius + menu (drop title/runtime/GPS line).
+        // Small colour rounds: drop title + GPS + runtime so footer MENU clears
+        // the chord (same line count as compact, but still colour fonts/labels).
+        var dense = m.compact || m.smallRound;
         var step = 18;
         var i = 0;
         var y = 0;
-        var lines = m.compact ? 4 : 7;
+        var lines = dense ? 4 : 7;
 
-        if (!m.compact) {
+        if (!dense) {
             dc.setColor(UiColors.title(dim), Graphics.COLOR_TRANSPARENT);
             dc.drawText(cx, m.lineY(i, lines, 2), Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.TitleMonitor) as String, Graphics.TEXT_JUSTIFY_CENTER);
             i++;
         }
 
-        var statusColor = outside ? UiColors.statusWarn(dim) : UiColors.statusOk(dim);
+        // White OUTSIDE on red; green INSIDE on black.
+        var statusColor = outside ? UiColors.statusWarnOnAlert(dim) : UiColors.statusOk(dim);
         var statusText = outside
             ? (WatchUi.loadResource(Rez.Strings.StatusWarn) as String)
             : (WatchUi.loadResource(Rez.Strings.StatusOk) as String);
+        // smallRound uses lineY (bottom pad); Instinct compact packs from the top.
         y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(statusColor, Graphics.COLOR_TRANSPARENT);
-        var statusFont = m.compact ? Graphics.FONT_SMALL : Graphics.FONT_MEDIUM;
+        var statusFont = (m.compact || m.smallRound) ? Graphics.FONT_SMALL : Graphics.FONT_MEDIUM;
         dc.drawText(cx, y, statusFont, statusText, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
 
         var dist = _monitor.getDistanceMeters();
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
         y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
-        dc.setColor(UiColors.body(dim), Graphics.COLOR_TRANSPARENT);
-        var distFont = m.compact ? Graphics.FONT_XTINY : Graphics.FONT_SMALL;
+        dc.setColor(outside ? UiColors.onAlertBg(dim) : UiColors.body(dim), Graphics.COLOR_TRANSPARENT);
+        var distFont = m.compact ? Graphics.FONT_XTINY : (m.smallRound ? Graphics.FONT_TINY : Graphics.FONT_SMALL);
         dc.drawText(cx, y, distFont, distText, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
 
-        var metaColor = UiColors.meta(dim);
+        var metaColor = outside ? UiColors.onAlertBg(dim) : UiColors.meta(dim);
         var radiusText = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
         y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, m.compact ? Graphics.FONT_XTINY : Graphics.FONT_TINY, radiusText, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
 
-        if (!m.compact) {
+        if (!dense) {
             var gpsText = WatchUi.loadResource(Geo.qualityStringId(_monitor.getAccuracy())) as String;
             dc.drawText(cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, gpsText, Graphics.TEXT_JUSTIFY_CENTER);
             i++;
@@ -92,7 +97,7 @@ class MonitorView extends WatchUi.View {
     }
 
     private function drawMutedScreen(dc as Dc, m as LayoutSafe.Metrics, cx as Number, cy as Number, width as Number, height as Number, dim as Boolean, outside as Boolean) as Void {
-        var statusColor = outside ? UiColors.statusWarn(dim) : UiColors.statusOk(dim);
+        var statusColor = outside ? UiColors.statusWarnOnAlert(dim) : UiColors.statusOk(dim);
         var statusText = outside
             ? (WatchUi.loadResource(Rez.Strings.StatusWarn) as String)
             : (WatchUi.loadResource(Rez.Strings.StatusOk) as String);
@@ -105,7 +110,7 @@ class MonitorView extends WatchUi.View {
             drawMutedSpeakerIcon(dc, muteCx, iconCy);
             var remain = _monitor.getAlarmMuteRemainingSeconds();
             var mutedText = (WatchUi.loadResource(Rez.Strings.HintAlarmMuted) as String) + " " + remain.toString() + (WatchUi.loadResource(Rez.Strings.SecondsUnit) as String);
-            dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(UiColors.onAlertBg(dim), Graphics.COLOR_TRANSPARENT);
             dc.drawText(muteCx, m.top + m.height - 14, Graphics.FONT_XTINY, mutedText, Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
@@ -113,24 +118,43 @@ class MonitorView extends WatchUi.View {
         dc.setColor(statusColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, m.top + 2, Graphics.FONT_TINY, statusText, Graphics.TEXT_JUSTIFY_CENTER);
 
-        var iconCy = m.top + (m.height * 42) / 100;
+        // Keep the countdown ring icon-sized so paused/Distance sit clear below.
+        var ringR = muteRingRadius(m);
+        var iconCy = m.top + (m.height * 38) / 100;
+        if (m.smallRound) {
+            iconCy = m.top + (m.height * 34) / 100;
+        }
         drawMuteRing(dc, cx, iconCy, m);
         drawMutedSpeakerIcon(dc, cx, iconCy);
 
         var remain = _monitor.getAlarmMuteRemainingSeconds();
         var mutedText = (WatchUi.loadResource(Rez.Strings.HintAlarmMuted) as String) + " " + remain.toString() + (WatchUi.loadResource(Rez.Strings.SecondsUnit) as String);
-        var labelY = iconCy + 40;
-        if (labelY > m.top + m.height - 28) {
-            labelY = m.top + m.height - 28;
+        var labelY = iconCy + ringR + 10;
+        var bandBottom = m.top + m.height;
+        if (labelY > bandBottom - 32) {
+            labelY = bandBottom - 32;
         }
-        dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.onAlertBg(dim), Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, labelY, Graphics.FONT_XTINY, mutedText, Graphics.TEXT_JUSTIFY_CENTER);
 
-        var metaColor = UiColors.meta(dim);
         var dist = _monitor.getDistanceMeters();
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-        dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.onAlertBg(dim), Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, labelY + 16, Graphics.FONT_XTINY, distText, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function muteRingRadius(m as LayoutSafe.Metrics) as Number {
+        // Icon-sized ring — never fill the content band (that crossed muted text).
+        var radius = 34;
+        if (m.compact) {
+            radius = 22;
+        } else if (m.smallRound) {
+            radius = 30;
+        }
+        if (radius < 10) {
+            radius = 10;
+        }
+        return radius;
     }
 
     private function drawMuteRing(dc as Dc, cx as Number, cy as Number, m as LayoutSafe.Metrics) as Void {
@@ -140,13 +164,7 @@ class MonitorView extends WatchUi.View {
             return;
         }
 
-        var radius = (m.width < m.height ? m.width : m.height) / 2 - 8;
-        if (m.compact && radius > 22) {
-            radius = 22;
-        }
-        if (radius < 10) {
-            radius = 10;
-        }
+        var radius = muteRingRadius(m);
 
         var fraction = (remaining * 1.0) / total;
         var sweep = (fraction * 360.0).toNumber();
@@ -154,7 +172,7 @@ class MonitorView extends WatchUi.View {
             return;
         }
 
-        dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.muteAccent(), Graphics.COLOR_TRANSPARENT);
         if (dc has :setPenWidth) {
             dc.setPenWidth(3);
         }
@@ -164,7 +182,7 @@ class MonitorView extends WatchUi.View {
     }
 
     private function drawMutedSpeakerIcon(dc as Dc, cx as Number, cy as Number) as Void {
-        dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UiColors.muteAccent(), Graphics.COLOR_TRANSPARENT);
         if (dc has :setPenWidth) {
             dc.setPenWidth(2);
         }

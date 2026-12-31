@@ -37,6 +37,12 @@ module UiColors {
         return dim ? Graphics.COLOR_DK_GRAY : Graphics.COLOR_LT_GRAY;
     }
 
+    //! Body/meta text drawn on red alarm/outside/mute backgrounds.
+    //! Orange/grey on red fails on 64-colour MIP (~1.5–2.8:1); force white.
+    function onAlertBg(dim as Boolean) as Number {
+        return Graphics.COLOR_WHITE;
+    }
+
     function hint() as Number {
         return isMonochrome() ? Graphics.COLOR_WHITE : Graphics.COLOR_LT_GRAY;
     }
@@ -72,7 +78,19 @@ module UiColors {
         return dim ? Graphics.COLOR_ORANGE : Graphics.COLOR_YELLOW;
     }
 
+    //! OUTSIDE / warn status on a red background — white for contrast.
+    function statusWarnOnAlert(dim as Boolean) as Number {
+        return Graphics.COLOR_WHITE;
+    }
+
+    //! NeedGps / accents on black: yellow stays readable.
+    //! Mute chrome text on red should use onAlertBg() instead.
     function alert() as Number {
+        return isMonochrome() ? Graphics.COLOR_WHITE : Graphics.COLOR_YELLOW;
+    }
+
+    //! Mute icon + countdown ring: keep a warm accent on colour; white on mono.
+    function muteAccent() as Number {
         return isMonochrome() ? Graphics.COLOR_WHITE : Graphics.COLOR_YELLOW;
     }
 

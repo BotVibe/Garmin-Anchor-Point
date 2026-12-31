@@ -18,6 +18,8 @@ module LayoutSafe {
         public var cx as Number = 0;
         public var hasSubscreen as Boolean = false;
         public var compact as Boolean = false;
+        //! Colour round faces ≤240px: tighter chord — larger bottom pad + short copy.
+        public var smallRound as Boolean = false;
 
         //! Y for line index when packing from the top with a fixed step.
         public function stackY(index as Number, step as Number) as Number {
@@ -31,7 +33,11 @@ module LayoutSafe {
                 return top;
             }
             // drawText paints downward from Y — pad ≥ one XTINY line.
+            // Small colour rounds need extra pad: the chord clips footer glyphs.
             var bottomPad = compact ? 16 : 18;
+            if (smallRound) {
+                bottomPad = (width <= 200) ? 30 : 26;
+            }
             if (bottomPad < gapPx) {
                 bottomPad = gapPx;
             }
@@ -55,6 +61,16 @@ module LayoutSafe {
     }
 
     (:colorDisplay)
+    function colourSmallRound(dcWidth as Number) as Boolean {
+        return dcWidth <= 240;
+    }
+
+    (:monoDisplay)
+    function colourSmallRound(dcWidth as Number) as Boolean {
+        return false;
+    }
+
+    (:colorDisplay)
     function glanceTextMaxWidth(dcWidth as Number) as Number {
         return dcWidth - 4;
     }
@@ -75,6 +91,7 @@ module LayoutSafe {
         m.width = w - (2 * inset);
         m.height = h - (2 * inset);
         m.compact = (w <= 180) || (h <= 180);
+        m.smallRound = colourSmallRound(w);
 
         var below = reservedTop(h);
         // Belt-and-suspenders: compact Instinct faces always reserve ~40% even if
@@ -122,10 +139,15 @@ module LayoutSafe {
             m.width = safeW;
         }
 
-        var bottom = h - ((h * 10) / 100);
+        // Bottom of usable band: leave more of the round chord clear on small
+        // colour faces so footer hints (MENU / Keep-open) stay above the curve.
+        var bottomPct = 10;
         if (m.compact) {
-            bottom = h - ((h * 14) / 100);
+            bottomPct = 14;
+        } else if (m.smallRound) {
+            bottomPct = (w <= 218) ? 16 : 14;
         }
+        var bottom = h - ((h * bottomPct) / 100);
         if (bottom <= m.top + 24) {
             bottom = h - 8;
         }

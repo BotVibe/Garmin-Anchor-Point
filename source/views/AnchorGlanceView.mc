@@ -54,9 +54,24 @@ class AnchorGlanceView extends WatchUi.GlanceView {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         // GlanceTitle may be shortened on small/subscreen faces; AppName stays
         // "Anchor Point" for the store/manifest product name.
+        // Prefer dropping a whole trailing word (→ "Anchor") over mid-word
+        // truncation ("Anchor Poin") when the glance strip is narrow (venu3).
         var title = WatchUi.loadResource(Rez.Strings.GlanceTitle) as String;
         while (title.length() > 3 && dc.getTextWidthInPixels(title, titleFont) > maxW) {
-            title = title.substring(0, title.length() - 1);
+            var cut = -1;
+            var i = title.length() - 1;
+            while (i > 0) {
+                if (title.substring(i, i + 1).equals(" ")) {
+                    cut = i;
+                    break;
+                }
+                i--;
+            }
+            if (cut > 0) {
+                title = title.substring(0, cut);
+            } else {
+                title = title.substring(0, title.length() - 1);
+            }
         }
         dc.drawText(x, height * 8 / 100, titleFont, title, Graphics.TEXT_JUSTIFY_LEFT);
 
