@@ -93,7 +93,7 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 - Alarm style setting (`AlarmMode`): 0 = tone + vibrate (default), 1 = tone only, 2 = vibrate only.
 - Alarm pulse plays `Attention.TONE_LOUD_BEEP` before vibrate (tone-first; avoid `TONE_ALARM`, which is often silent for CIQ apps). System Alert Tones must be On for sound outside a FIT activity.
 - Acknowledge snoozes re-alarm for 60 s while still outside; mute UI shows yellow muted-speaker + CCW countdown ring; display stays full during mute/alarm.
-- Stop menu labels: **Stop surveillance** / **Continue** (short cancel label so Menu2 fits round 260px bezels; DE/FR similarly abbreviated). On ≤240px colour faces the Menu2 title is omitted and round-* overrides further shorten Stop/Continue so the second row is not chord-clipped.
+- Stop menu labels: **Stop surveillance** / **Continue** (short cancel label so Menu2 fits round 260px bezels; DE/FR similarly abbreviated). On ≤240px colour faces a centered `StopConfirmView` replaces Menu2 (which clipped Continue into the round chord); round-* overrides further shorten Stop/Continue.
 - Monitoring display idle: full for 30 s, visual dim, then black/off at 40 s; first tap while off only wakes.
 - No FIT / activity recording — end session simply stops monitoring.
 - App must remain open while monitoring; do not promise background geofencing unless Connect IQ capabilities change and docs are updated.

@@ -272,14 +272,15 @@ class AnchorMonitor {
     }
 
     public function openStopMenu() as Void {
-        // Menu2 title + 2 rows clips the Continue item on ≤240 round faces;
-        // omit the title there (short MenuEnd/MenuCancel still come from Rez).
-        var title = WatchUi.loadResource(Rez.Strings.MenuStopTitle) as String;
         var settings = System.getDeviceSettings();
+        // Menu2 left-aligns into the round chord and clips Continue on ≤240.
+        // Use a centered two-option confirm view on those faces instead.
         if (settings.screenWidth <= 240) {
-            title = "";
+            var confirm = new $.StopConfirmView(true);
+            WatchUi.pushView(confirm, new $.StopConfirmDelegate(self, confirm, true), WatchUi.SLIDE_UP);
+            return;
         }
-        var menu = new WatchUi.Menu2({:title => title});
+        var menu = new WatchUi.Menu2({:title => WatchUi.loadResource(Rez.Strings.MenuStopTitle) as String});
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuEnd) as String, null, :end, null));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuCancel) as String, null, :cancel, null));
         WatchUi.pushView(menu, new $.StopMenuDelegate(self), WatchUi.SLIDE_UP);

@@ -36,7 +36,8 @@ module LayoutSafe {
             // Small colour rounds need extra pad: the chord clips footer glyphs.
             var bottomPad = compact ? 16 : 18;
             if (smallRound) {
-                bottomPad = (width <= 200) ? 30 : 26;
+                // Content-band width is inset; ≤200 ≈ 218px face, else 240px.
+                bottomPad = (width <= 200) ? 34 : 30;
             }
             if (bottomPad < gapPx) {
                 bottomPad = gapPx;
@@ -145,7 +146,7 @@ module LayoutSafe {
         if (m.compact) {
             bottomPct = 14;
         } else if (m.smallRound) {
-            bottomPct = (w <= 218) ? 16 : 14;
+            bottomPct = (w <= 218) ? 18 : 16;
         }
         var bottom = h - ((h * bottomPct) / 100);
         if (bottom <= m.top + 24) {
