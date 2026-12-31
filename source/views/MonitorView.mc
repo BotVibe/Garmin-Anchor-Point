@@ -38,11 +38,10 @@ class MonitorView extends WatchUi.View {
             return;
         }
 
-        // Compact: status + dist + radius + menu (drop title/runtime/GPS line).
-        // Small colour rounds: drop title + GPS + runtime so footer MENU clears
-        // the chord (same line count as compact, but still colour fonts/labels).
+        // Compact / smallRound: status + dist + radius + menu (drop title/runtime/GPS).
+        // Pack from the top on both — even lineY still pushes footers into the chord.
         var dense = m.compact || m.smallRound;
-        var step = 18;
+        var step = m.smallRound ? 20 : 18;
         var i = 0;
         var y = 0;
         var lines = dense ? 4 : 7;
@@ -58,16 +57,15 @@ class MonitorView extends WatchUi.View {
         var statusText = outside
             ? (WatchUi.loadResource(Rez.Strings.StatusWarn) as String)
             : (WatchUi.loadResource(Rez.Strings.StatusOk) as String);
-        // smallRound uses lineY (bottom pad); Instinct compact packs from the top.
-        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(statusColor, Graphics.COLOR_TRANSPARENT);
-        var statusFont = (m.compact || m.smallRound) ? Graphics.FONT_SMALL : Graphics.FONT_MEDIUM;
+        var statusFont = dense ? Graphics.FONT_SMALL : Graphics.FONT_MEDIUM;
         dc.drawText(cx, y, statusFont, statusText, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
 
         var dist = _monitor.getDistanceMeters();
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(outside ? UiColors.onAlertBg(dim) : UiColors.body(dim), Graphics.COLOR_TRANSPARENT);
         var distFont = m.compact ? Graphics.FONT_XTINY : (m.smallRound ? Graphics.FONT_TINY : Graphics.FONT_SMALL);
         dc.drawText(cx, y, distFont, distText, Graphics.TEXT_JUSTIFY_CENTER);
@@ -75,7 +73,7 @@ class MonitorView extends WatchUi.View {
 
         var metaColor = outside ? UiColors.onAlertBg(dim) : UiColors.meta(dim);
         var radiusText = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, m.compact ? Graphics.FONT_XTINY : Graphics.FONT_TINY, radiusText, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
@@ -91,7 +89,7 @@ class MonitorView extends WatchUi.View {
             i++;
         }
 
-        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintMonitorMenu) as String, Graphics.TEXT_JUSTIFY_CENTER);
     }

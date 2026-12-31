@@ -19,8 +19,9 @@ class AlarmView extends WatchUi.View {
     public function onUpdate(dc as Dc) as Void {
         var m = LayoutSafe.forDc(dc);
         // Compact / small colour: ALARM, dist, ack, menu (drop body / radius / UP/DOWN).
+        // Pack from the top on dense faces so MENU stays above the round chord.
         var dense = m.compact || m.smallRound;
-        var step = 18;
+        var step = m.smallRound ? 20 : 18;
         var i = 0;
         var y = 0;
         var lines = dense ? 4 : 7;
@@ -32,8 +33,8 @@ class AlarmView extends WatchUi.View {
         // Alarm chrome is always white on red (or white on black mono).
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
-        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
-        var titleFont = (m.compact || m.smallRound) ? Graphics.FONT_TINY : Graphics.FONT_MEDIUM;
+        y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        var titleFont = dense ? Graphics.FONT_TINY : Graphics.FONT_MEDIUM;
         dc.drawText(m.cx, y, titleFont, WatchUi.loadResource(Rez.Strings.TitleAlarm) as String, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
 
@@ -44,7 +45,7 @@ class AlarmView extends WatchUi.View {
 
         var dist = _monitor.getDistanceMeters();
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         var distFont = m.compact ? Graphics.FONT_XTINY : (m.smallRound ? Graphics.FONT_TINY : Graphics.FONT_SMALL);
         dc.drawText(m.cx, y, distFont, distText, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
@@ -55,7 +56,7 @@ class AlarmView extends WatchUi.View {
             i++;
         }
 
-        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintAlarmAck) as String, Graphics.TEXT_JUSTIFY_CENTER);
         i++;
 
@@ -64,7 +65,7 @@ class AlarmView extends WatchUi.View {
             i++;
         }
 
-        y = m.compact ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintAlarmMenu) as String, Graphics.TEXT_JUSTIFY_CENTER);
     }
 }
