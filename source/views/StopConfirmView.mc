@@ -2,7 +2,7 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-//! Centered two-option stop confirm for ≤240 round colour faces.
+//! Centered two-option stop confirm for round colour faces.
 //! Menu2 left-aligns rows into the round chord and clips Continue.
 class StopConfirmView extends WatchUi.View {
 

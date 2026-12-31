@@ -273,9 +273,10 @@ class AnchorMonitor {
 
     public function openStopMenu() as Void {
         var settings = System.getDeviceSettings();
-        // Menu2 left-aligns into the round chord and clips Continue on ≤240.
-        // Use a centered two-option confirm view on those faces instead.
-        if (settings.screenWidth <= 240) {
+        // Menu2 left-aligns rows into the round chord and clips Continue on
+        // colour rounds (218–454px, including fenix7 260). Use a centered
+        // two-option confirm instead. Mono / semi-octagon keep Menu2.
+        if ((!UiColors.isMonochrome()) && (settings.screenShape == System.SCREEN_SHAPE_ROUND)) {
             var confirm = new $.StopConfirmView(true);
             WatchUi.pushView(confirm, new $.StopConfirmDelegate(self, confirm, true), WatchUi.SLIDE_UP);
             return;

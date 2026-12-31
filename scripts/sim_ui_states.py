@@ -81,7 +81,7 @@ EXPECT = {
         "fre": [[r"Alarme en pause|en pause|En pause"], [r"Distance:\s*189", r"pause|DEHORS"]],
     },
     "menu": {
-        # Full colour (≥260): "Stop surveillance"; round ≤240 overrides: "Stop" / "Beenden" / "Arrêter".
+        # Round colour: StopConfirmView ("Stop surveillance" / short "Stop"); Instinct Menu2.
         "eng": [[r"Stop surveillance|^\s*Stop\b|Continue"]],
         "deu": [[r"beenden|Beenden|Überwachung|Uberwachung|Uberw|Fortsetzen"]],
         "fre": [[r"Arrêter|Arreter|surveillance|Continuer"]],

@@ -1,7 +1,7 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-//! Input for StopConfirmView (≤240 colour rounds).
+//! Input for StopConfirmView (round colour faces).
 class StopConfirmDelegate extends WatchUi.BehaviorDelegate {
 
     private var _monitor as AnchorMonitor;
