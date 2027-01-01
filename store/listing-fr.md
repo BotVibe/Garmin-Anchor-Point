@@ -47,6 +47,10 @@ ancre, bateau, dérive, GPS, marine, sécurité, alarme montre, mouillage
 
 ## Nouveautés (pour cette version)
 
+Version 2.2.3 :
+
+- Meilleur affichage sur les petites montres : les textes ne sont plus coupés et ne se chevauchent plus, les écrans d’alerte sont plus lisibles, la confirmation d’arrêt est plus claire et le glance a été remanié.
+
 Version 2.2.2 :
 
 - Meilleure prise en charge des montres Instinct : tous les textes sont désormais lisibles et tiennent à l’écran, le bouton GPS est correctement nommé, et un message s’affiche lorsque le signal GPS n’est pas encore assez bon.

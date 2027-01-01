@@ -7,18 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.3] - 2027-01-01
+
 ### Fixed
-- Small colour round watches (218px fr255s / vivoactive4s; 240px fenix7s / fenix6s / fr245 / fr945): raise `LayoutSafe` bottom pad, pack setup/monitor/alarm from the top on ≤240 colour faces (drop Keep-open + monitor GPS/runtime / alarm body+radius), space setup lines by font height so title / GPS / radius no longer overlap, and use `resources-round-218x218` / `resources-round-240x240` (+ deu/fre) short MENU / menu labels so footer hints clear the round chord
-- Stop menu: on round colour faces use a centered `StopConfirmView` (Stop / Continue) instead of Menu2, which left-aligns into the round chord and clips Continue (including fenix7 260px); mono / semi-octagon Instinct keeps Menu2
-- Red alarm / outside / mute screens: force white body/status text (`UiColors.onAlertBg` / `statusWarnOnAlert`) and white mute icon/ring (`muteAccentOnAlert`) so orange/grey on red stays readable on 64-colour MIP
-- Mute countdown ring is icon-sized and labels sit below the arc (no text crossed by the ring); mute “Alarm paused” / Distance lines space by `Dc.getFontHeight` so AMOLED XTINY (venu3) no longer overlaps
-- Large colour rounds (≥360px, e.g. venu3 / fr965 / fenix 8): raise the `LayoutSafe` bottom band and fit Keep-open / MENU footer lines to the visible chord so AMOLED XTINY hints are not clipped at the round edge; default ≥260px wording stays unchanged
-- Glance title: fit against the visible round chord at the glance title row (~10% of screen height — glance `titleY` is Dc-local, not screen Y), shift the text right when the default origin would sit outside that chord (fenix 8 otherwise clips the leading “A” of “Anchor Point”), and prefer dropping a trailing word (“Anchor Point” → “Anchor”) over mid-word clipping on wide top-of-face strips (venu3 / fr965) while keeping the full title on smaller rounds where it fits (fr255s / fenix7s)
-- Glance list: do not paint an opaque black glance background — clear with transparent so the system selection highlight shows through the title/hint/radius text (Forerunner 965-style AMOLED glance lists); text stays white with a transparent fill so prior radius/hint pixels are erased without covering chrome; `getGlanceTheme()` returns `GLANCE_THEME_BLUE` so the selection chrome uses the blue glance theme on API 4.0+ devices
+- Small colour round watches (218px and 240px): setup, monitoring and alarm text no longer overlaps or gets cut off; shorter contextual labels keep footer hints inside the round screen in English, German and French.
+- Stop confirmation: round colour watches, including fenix7, show a centred Stop / Continue screen instead of the clipped menu. Monochrome and semi-octagon Instinct watches keep the previous menu.
+- Red alarm, outside-radius and muted-alarm screens: white text, mute icon and countdown ring improve contrast. The mute ring no longer crosses labels, and the muted-alarm and distance lines no longer overlap on Venu 3.
+- Large colour round watches: footer hints and glance titles fit within the visible round screen; the Venu 3 glance title is no longer cut off mid-word.
+- Glance background: transparent instead of opaque black, so the system selection highlight shows behind the glance text.
 
 ### Changed
-- `scripts/check-string-layout.py` budgets also cover round 218 / 240 colour family overrides (fr255s / fenix7s) and a venu3 glance first-word check
-- `smoke-manifest.xml` lists small colour screenshot targets (fr255s / fenix7s / fr245 / fr945 / fenix6s / vivoactive4s, …) for the UI harness; `sim_ui_states.py` supports `SMOKE_EXTRA_SCREENS` / `SMOKE_NO_GLANCE`, a per-shot timeout with simulator restart retries, and German glance OCR that still matches `öffnen` when Tesseract drops the umlaut
+- Glance list: blue glance theme on supported newer watches (Connect IQ API 4.0+); older watches keep their usual appearance.
+- Layout checks now cover the 218px and 240px round colour screens and the Venu 3 glance title.
+- Screenshot tooling supports the additional small colour watches, optional extra screens, and a timeout with simulator restart retries.
 
 ## [2.2.2] - 2026-12-30
 

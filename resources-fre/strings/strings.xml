@@ -2,7 +2,7 @@
     xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
 
     <string id="AppName" scope="glance">Anchor Point</string>
-    <string id="AppVersion">2.2.2</string>
+    <string id="AppVersion">2.2.3</string>
     <string id="GlanceTitle" scope="glance">Anchor Point</string>
 
     <string id="TitleSetup">Anchor Point</string>

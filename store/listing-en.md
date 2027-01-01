@@ -47,6 +47,10 @@ anchor, boat, drift, GPS, marine, safety, watch alarm
 
 ## What’s new (for this release)
 
+Version 2.2.3:
+
+- Better display on smaller watches: text no longer gets cut off or overlaps, easier-to-read alarm screens, a clearer stop confirmation, and a refreshed glance.
+
 Version 2.2.2:
 
 - Better support for Instinct watches: all text is now readable and fits the screen, the GPS button is named correctly, and a message shows when the GPS signal isn’t good enough yet.

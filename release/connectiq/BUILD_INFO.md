@@ -1,12 +1,12 @@
 # Connect IQ Release Build
 
-- **version**: `2.2.2`
-- **commit**: `7152fd083c7dd4ce295d866727a7b001e5cadea3` (source base; release commit tagged `v2.2.2`)
-- **short_hash**: `7152fd0`
+- **version**: `2.2.3`
+- **commit**: `02009b8244fe33d703790604c5910dcf22a957c1` (source base; release commit tagged `v2.2.3`)
+- **short_hash**: `02009b8`
 - **app_uuid**: `3B30061EC0D6454CA93C0B1D19B26606`
-- **built_at**: 2026-12-30T04:27:46Z
+- **built_at**: 2027-01-01T05:15:53Z
 - **sdk_version**: 9.2.0
-- **artifact**: `app.iq` (public store, non-beta), SHA-256 `682900217a3c389150252f4bfd0911780ff41c02341dec40a357489a0c9d6f8d`
+- **artifact**: `app.iq` (public store, non-beta), SHA-256 `9810b9dc17f9246b876dd78f346f19073f56b229d0929b3fc001bf43ec04be70`
 - **targets**: 44 manifest products (86/86 device builds)
 - **languages**: eng (default), deu, fre
 - **excluded_annotations**: `test`, `smoke` (verified: no smoke harness symbols in any of the 86 PRGs)
