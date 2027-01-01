@@ -1,0 +1,10 @@
+<!-- Colour round 240×240 (fenix7s, fr245, fr945, fenix6s, …) -->
+<strings>
+    <string id="HintKeepOpen">Keep app open</string>
+    <string id="HintMonitorMenu">MENU: stop</string>
+    <string id="HintAlarmMenu">MENU: stop</string>
+    <string id="HintAlarmAck">START: silence 60s</string>
+    <string id="MenuEnd">Stop</string>
+    <string id="MenuCancel">Continue</string>
+    <string id="AlarmBody">Outside!</string>
+</strings>

@@ -2,6 +2,7 @@ import Toybox.Application;
 import Toybox.Attention;
 import Toybox.Lang;
 import Toybox.Position;
+import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
@@ -271,6 +272,15 @@ class AnchorMonitor {
     }
 
     public function openStopMenu() as Void {
+        var settings = System.getDeviceSettings();
+        // Menu2 left-aligns rows into the round chord and clips Continue on
+        // colour rounds (218–454px, including fenix7 260). Use a centered
+        // two-option confirm instead. Mono / semi-octagon keep Menu2.
+        if ((!UiColors.isMonochrome()) && (settings.screenShape == System.SCREEN_SHAPE_ROUND)) {
+            var confirm = new $.StopConfirmView(true);
+            WatchUi.pushView(confirm, new $.StopConfirmDelegate(self, confirm, true), WatchUi.SLIDE_UP);
+            return;
+        }
         var menu = new WatchUi.Menu2({:title => WatchUi.loadResource(Rez.Strings.MenuStopTitle) as String});
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuEnd) as String, null, :end, null));
         menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.MenuCancel) as String, null, :cancel, null));

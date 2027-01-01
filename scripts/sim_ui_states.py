@@ -35,15 +35,23 @@ SCREENS = [
     "mute",
     "menu",
 ]
+# Optional extra setup states (smoke phases 6/7) — include via SMOKE_EXTRA_SCREENS.
+EXTRA_SCREENS = {
+    "setup-waiting-gps": 6,
+    "setup-need-gps": 7,
+}
 SCREEN_PHASE = {name: i for i, name in enumerate(SCREENS)}
+SCREEN_PHASE.update(EXTRA_SCREENS)
 
 EXPECT = {
     "glance": {
         # Touch: Tap/Toucher; button-only Instinct: Open app / Ouvrir.
         # Require both title-ish + open hint so full-app setup shots cannot pass.
-        "eng": [[r"Tap to open|Open app", r"Anchor|50\s*m"]],
-        "deu": [[r"Tipp|öffnen|offnen", r"Anchor|50\s*m"]],
-        "fre": [[r"Toucher|Ouvrir", r"Anchor|50\s*m"]],
+        # Instinct MIP glance text is small; Tesseract may stop at "Open a".
+        "eng": [[r"Tap to open|Open app|Open a", r"Anchor|50\s*m"]],
+        # Tesseract often drops the umlaut in "öffnen" ("dffnen" / "éffnen").
+        "deu": [[r"Tipp|öffnen|offnen|ffnen", r"Anchor|50\s*m"]],
+        "fre": [[r"Toucher|Ouvrir|Ouvri", r"Anchor|50\s*m"]],
     },
     "setup": {
         # Colour watches show Keep-open; Instinct compact drops title + Keep-open.
@@ -63,19 +71,32 @@ EXPECT = {
         "fre": [[r"DEHORS"], [r"(Dist|Distance):\s*189"], [r"Rayon:\s*50"]],
     },
     "alarm": {
-        "eng": [[r"\bALARM\b"], [r"Outside|silence 60|START:|GPS:"]],
-        "deu": [[r"\bALARM\b"], [r"Außerhalb|Ausserhalb|Ankerkreis|60s stumm|START:|GPS:"]],
-        "fre": [[r"ALARME"], [r"Hors zone|ancrage|60\s*s|START:|GPS:"]],
+        # Dense ≤240 colour drops AlarmBody — match ack/menu/distance instead.
+        "eng": [[r"\bALARM\b"], [r"Outside|silence|START:|GPS:|Distance|MENU"]],
+        "deu": [[r"\bALARM\b"], [r"Außerhalb|Ausserhalb|Ankerkreis|stumm|START:|GPS:|Dist|MENÜ"]],
+        "fre": [[r"ALARME"], [r"Hors zone|ancrage|silence|60\s*s|START:|GPS:|Distance|MENU"]],
     },
     "mute": {
-        "eng": [[r"Alarm paused|paused\s*\d"], [r"Distance:\s*189\s*m", r"paused|OUTSIDE"]],
+        # Full: "Alarm paused"; round-218 short: "Paused" / "Pausiert" / "En pause".
+        "eng": [[r"Alarm paused|paused\s*\d|Paused\s*\d"], [r"Distance:\s*189\s*m", r"paused|Paused|OUTSIDE"]],
         "deu": [[r"pausiert|Pausiert"], [r"(Dist|Distanz|Distance):\s*189", r"pausiert|Pausiert|RAUS|AUSSER"]],
-        "fre": [[r"Alarme en pause|en pause"], [r"Distance:\s*189", r"pause|DEHORS"]],
+        "fre": [[r"Alarme en pause|en pause|En pause"], [r"Distance:\s*189", r"pause|DEHORS"]],
     },
     "menu": {
-        "eng": [[r"Stop surveillance"]],
-        "deu": [[r"beenden|Überwachung|Uberwachung|Uberw"]],
+        # Round colour: StopConfirmView ("Stop surveillance" / short "Stop"); Instinct Menu2.
+        "eng": [[r"Stop surveillance|^\s*Stop\b|Continue"]],
+        "deu": [[r"beenden|Beenden|Überwachung|Uberwachung|Uberw|Fortsetzen"]],
         "fre": [[r"Arrêter|Arreter|surveillance|Continuer"]],
+    },
+    "setup-waiting-gps": {
+        "eng": [[r"START:|GPS:"], [r"Acquiring|Radius|UP/DOWN"]],
+        "deu": [[r"START:|GPS:"], [r"empfangen|Radius|UP/DOWN"]],
+        "fre": [[r"START:|GPS:"], [r"Acquisition|Rayon|UP/DOWN"]],
+    },
+    "setup-need-gps": {
+        "eng": [[r"Need good GPS|GPS OK|START:|GPS:"]],
+        "deu": [[r"nötig|GPS OK|START:|GPS:"]],
+        "fre": [[r"requis|GPS OK|START:|GPS:"]],
     },
 }
 
@@ -211,13 +232,24 @@ def dismiss_audio_prompts():
             run(["xdotool", "windowkill", wid], check=False)
 
 
-def restart_sim():
+# Hard ceiling per screenshot attempt (paint + OCR loops). On timeout the
+# simulator is killed/restarted and the shot is retried (see capture_*).
+SHOT_TIMEOUT_SEC = int(os.environ.get("SMOKE_SHOT_TIMEOUT", "180"))
+SHOT_RETRIES = int(os.environ.get("SMOKE_SHOT_RETRIES", "2"))
+
+
+def kill_sim():
     run("sudo docker rm -f ciq-sim >/dev/null 2>&1", shell=True)
-    time.sleep(0.5)
+    time.sleep(0.3)
     for name in ("CIQ Simulator", "Activity Audio Prompts"):
         for wid in sh(f"xdotool search --name '{name}'").split():
             if wid.isdigit():
                 run(["xdotool", "windowkill", wid], check=False)
+
+
+def restart_sim():
+    kill_sim()
+    time.sleep(0.5)
     run("xhost +local:root >/dev/null 2>&1", shell=True)
     sdk = str(SDK)
     cmd = (
@@ -264,8 +296,24 @@ def save_crop(prefix: str, screen: str) -> tuple[Path, str]:
         full.unlink()
     except OSError:
         pass
-    # OCR the face; artifact is the window crop.
-    return dest, ocr(face_crop(dest))
+    # OCR the face first (less bezel chrome). Also OCR the window crop:
+    # Instinct MIP glance hints ("Open app") sit left of the face crop and
+    # Tesseract often misses them on the tight square alone.
+    face = face_crop(dest)
+    return dest, ocr(face) + "\n" + ocr(dest)
+
+
+def _terminate_proc(proc: subprocess.Popen | None) -> None:
+    if proc is None:
+        return
+    try:
+        proc.terminate()
+        proc.wait(timeout=3)
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
 
 
 def capture_glance(device: str, loc: str) -> bool:
@@ -274,31 +322,44 @@ def capture_glance(device: str, loc: str) -> bool:
     release = ROOT / "bin" / f"AnchorPoint-{device}.prg"
     if not release.exists():
         run([str(ROOT / "scripts/build.sh"), device], check=True)
-    restart_sim()
-    proc = subprocess.Popen(
-        "sudo docker exec ciq-sim bash -lc "
-        f"'export PATH=/sdk/bin:$PATH; timeout 35 monkeydo /app/bin/AnchorPoint-{device}.prg {device}'",
-        shell=True,
-        env=ENV,
-    )
-    try:
-        time.sleep(12)
-        ok = False
-        last = ""
-        for _ in range(8):
-            _, last = save_crop(prefix, "glance")
-            if matches(last, "glance", loc):
-                ok = True
-                break
-            time.sleep(0.6)
-        print(f"  [{'PASS' if ok else 'FAIL'}] {prefix} glance: {last[:160]!r}", flush=True)
-        return ok
-    finally:
+    last = ""
+    ok = False
+    attempts = 1 + max(0, SHOT_RETRIES)
+    for attempt in range(1, attempts + 1):
+        proc = None
+        started = time.monotonic()
         try:
-            proc.terminate()
-            proc.wait(timeout=3)
-        except Exception:
-            pass
+            restart_sim()
+            proc = subprocess.Popen(
+                "sudo docker exec ciq-sim bash -lc "
+                f"'export PATH=/sdk/bin:$PATH; timeout {SHOT_TIMEOUT_SEC} "
+                f"monkeydo /app/bin/AnchorPoint-{device}.prg {device}'",
+                shell=True,
+                env=ENV,
+            )
+            time.sleep(8)
+            while time.monotonic() - started < SHOT_TIMEOUT_SEC:
+                dismiss_audio_prompts()
+                _, last = save_crop(prefix, "glance")
+                if matches(last, "glance", loc):
+                    ok = True
+                    break
+                time.sleep(0.6)
+            if ok:
+                break
+            print(
+                f"  [RETRY] {prefix} glance attempt {attempt}/{attempts} "
+                f"timed out or OCR miss after {SHOT_TIMEOUT_SEC}s",
+                flush=True,
+            )
+        except Exception as e:
+            print(f"  [RETRY] {prefix} glance attempt {attempt}/{attempts}: {e}", flush=True)
+        finally:
+            _terminate_proc(proc)
+            # Always tear down — docker monkeydo can outlive the host Popen.
+            kill_sim()
+    print(f"  [{'PASS' if ok else 'FAIL'}] {prefix} glance: {last[:160]!r}", flush=True)
+    return ok
 
 
 def capture_one(device: str, loc: str, screen: str) -> bool:
@@ -306,34 +367,45 @@ def capture_one(device: str, loc: str, screen: str) -> bool:
     prefix = f"{device}-{loc}"
     write_phase(SCREEN_PHASE[screen])
     run([str(ROOT / "scripts/build-smoke.sh"), device], check=True)
-    restart_sim()
-    proc = subprocess.Popen(
-        "sudo docker exec ciq-sim bash -lc "
-        f"'export PATH=/sdk/bin:$PATH; timeout 70 monkeydo /app/bin/AnchorPoint-{device}-smoke.prg {device}'",
-        shell=True,
-        env=ENV,
-    )
-    try:
-        # Direct full-app load; allow a few seconds for first paint / menu push.
-        time.sleep(10 if screen != "menu" else 12)
-        last = ""
-        ok = False
-        for attempt in range(10):
-            dismiss_audio_prompts()
-            _, last = save_crop(prefix, screen)
-            if matches(last, screen, loc):
-                ok = True
-                break
-            # Still on splash / blank? wait longer.
-            time.sleep(1.0)
-        print(f"  [{'PASS' if ok else 'FAIL'}] {prefix} {screen}: {last[:160]!r}", flush=True)
-        return ok
-    finally:
+    last = ""
+    ok = False
+    attempts = 1 + max(0, SHOT_RETRIES)
+    for attempt in range(1, attempts + 1):
+        proc = None
+        started = time.monotonic()
         try:
-            proc.terminate()
-            proc.wait(timeout=3)
-        except Exception:
-            pass
+            restart_sim()
+            proc = subprocess.Popen(
+                "sudo docker exec ciq-sim bash -lc "
+                f"'export PATH=/sdk/bin:$PATH; timeout {SHOT_TIMEOUT_SEC} "
+                f"monkeydo /app/bin/AnchorPoint-{device}-smoke.prg {device}'",
+                shell=True,
+                env=ENV,
+            )
+            # Direct full-app load; allow a few seconds for first paint / menu push.
+            time.sleep(7 if screen != "menu" else 9)
+            while time.monotonic() - started < SHOT_TIMEOUT_SEC:
+                dismiss_audio_prompts()
+                _, last = save_crop(prefix, screen)
+                if matches(last, screen, loc):
+                    ok = True
+                    break
+                time.sleep(1.0)
+            if ok:
+                break
+            print(
+                f"  [RETRY] {prefix} {screen} attempt {attempt}/{attempts} "
+                f"timed out or OCR miss after {SHOT_TIMEOUT_SEC}s",
+                flush=True,
+            )
+        except Exception as e:
+            print(f"  [RETRY] {prefix} {screen} attempt {attempt}/{attempts}: {e}", flush=True)
+        finally:
+            _terminate_proc(proc)
+            # Always tear down — docker monkeydo can outlive the host Popen.
+            kill_sim()
+    print(f"  [{'PASS' if ok else 'FAIL'}] {prefix} {screen}: {last[:160]!r}", flush=True)
+    return ok
 
 
 def capture_pair(device: str, loc: str) -> dict[str, bool]:
@@ -349,9 +421,38 @@ def capture_pair(device: str, loc: str) -> dict[str, bool]:
     return res
 
 
+def active_screens() -> list[str]:
+    # SMOKE_ONLY_SCREENS=glance,mute — targeted confirm without the full matrix.
+    only = [s.strip() for s in os.environ.get("SMOKE_ONLY_SCREENS", "").split(",") if s.strip()]
+    if only:
+        out = []
+        for s in only:
+            if s == "glance":
+                continue
+            if s in SCREEN_PHASE and s not in out:
+                out.append(s)
+        return out
+    extra = [s.strip() for s in os.environ.get("SMOKE_EXTRA_SCREENS", "").split(",") if s.strip()]
+    out = list(SCREENS)
+    for s in extra:
+        if s in EXTRA_SCREENS and s not in out:
+            out.append(s)
+    return out
+
+
+def want_glance() -> bool:
+    only = [s.strip() for s in os.environ.get("SMOKE_ONLY_SCREENS", "").split(",") if s.strip()]
+    if only:
+        return "glance" in only
+    return True
+
+
 def main() -> int:
     devices = [d.strip() for d in os.environ.get("SMOKE_DEVICES", "fenix7,venu3").split(",") if d.strip()]
     locales = [l.strip() for l in os.environ.get("SMOKE_LOCALES", "eng,deu,fre").split(",") if l.strip()]
+    no_glance = {d.strip() for d in os.environ.get("SMOKE_NO_GLANCE", "").split(",") if d.strip()}
+    screens = active_screens()
+    do_glance = want_glance()
     ART.mkdir(parents=True, exist_ok=True)
 
     for d in devices:
@@ -362,10 +463,25 @@ def main() -> int:
         for d in devices:
             print(f"\n===== {d} / {loc} =====", flush=True)
             try:
-                summary[f"{d}/{loc}"] = capture_pair(d, loc)
+                set_language(LANG_CODE[loc])
+                res = {}
+                if not do_glance or d in no_glance:
+                    if d in no_glance and do_glance:
+                        print(f"  [SKIP] {d}-{loc} glance (device has no CIQ glance)", flush=True)
+                    res["glance"] = True  # N/A counts as ok for summary
+                else:
+                    res["glance"] = capture_glance(d, loc)
+                for screen in screens:
+                    try:
+                        res[screen] = capture_one(d, loc, screen)
+                    except Exception as e:
+                        print(f"  [FAIL] {d}-{loc} {screen}: ERROR {e}", flush=True)
+                        res[screen] = False
+                write_phase(0)
+                summary[f"{d}/{loc}"] = res
             except Exception as e:
                 print(f"  ERROR: {e}", flush=True)
-                summary[f"{d}/{loc}"] = {s: False for s in ["glance"] + SCREENS}
+                summary[f"{d}/{loc}"] = {s: False for s in (["glance"] if do_glance else []) + screens}
 
     write_phase(0)
 

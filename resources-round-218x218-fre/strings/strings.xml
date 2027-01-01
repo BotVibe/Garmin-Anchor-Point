@@ -1,0 +1,13 @@
+<!-- Colour round 218×218 FR: short footer / menu copy -->
+<strings>
+    <string id="HintKeepOpen">App ouverte</string>
+    <string id="HintMonitorMenu">MENU: stop</string>
+    <string id="HintAlarmMenu">MENU: stop</string>
+    <string id="HintAlarmAck">START: silence</string>
+    <string id="HintAlarmMuted">En pause</string>
+    <string id="HintSetAnchor">START: démarrer</string>
+    <string id="MenuStopTitle">Surveillance</string>
+    <string id="MenuEnd">Arrêter</string>
+    <string id="MenuCancel">Continuer</string>
+    <string id="AlarmBody">Hors zone!</string>
+</strings>
