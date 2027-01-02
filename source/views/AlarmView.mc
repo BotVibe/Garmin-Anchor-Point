@@ -25,6 +25,7 @@ class AlarmView extends WatchUi.View {
         var i = 0;
         var y = 0;
         var lines = dense ? 4 : 7;
+        var justify = dense ? Graphics.TEXT_JUSTIFY_CENTER : LayoutSafe.centerText();
 
         var bg = UiColors.alarmBackground();
         dc.setColor(bg, bg);
@@ -35,11 +36,11 @@ class AlarmView extends WatchUi.View {
 
         y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         var titleFont = dense ? Graphics.FONT_TINY : Graphics.FONT_MEDIUM;
-        dc.drawText(m.cx, y, titleFont, WatchUi.loadResource(Rez.Strings.TitleAlarm) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(m.cx, y, titleFont, WatchUi.loadResource(Rez.Strings.TitleAlarm) as String, justify);
         i++;
 
         if (!dense) {
-            dc.drawText(m.cx, m.lineY(i, lines, 2), Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.AlarmBody) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(m.cx, m.lineY(i, lines, 2), Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.AlarmBody) as String, LayoutSafe.centerText());
             i++;
         }
 
@@ -47,27 +48,32 @@ class AlarmView extends WatchUi.View {
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
         y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         var distFont = m.compact ? Graphics.FONT_XTINY : (m.smallRound ? Graphics.FONT_TINY : Graphics.FONT_SMALL);
-        dc.drawText(m.cx, y, distFont, distText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(m.cx, y, distFont, distText, justify);
         i++;
 
         if (!dense) {
             var radiusText = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-            dc.drawText(m.cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, radiusText, Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(m.cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, radiusText, LayoutSafe.centerText());
             i++;
         }
 
         y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
-        dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintAlarmAck) as String, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintAlarmAck) as String, justify);
         i++;
 
         if (!dense) {
-            dc.drawText(m.cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintAlarmRadius) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(m.cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintAlarmRadius) as String, LayoutSafe.centerText());
             i++;
         }
 
         y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         var menuHint = WatchUi.loadResource(Rez.Strings.HintAlarmMenu) as String;
-        y = m.fitCenteredY(dc, y, Graphics.FONT_XTINY, menuHint);
-        dc.drawText(m.cx, y, Graphics.FONT_XTINY, menuHint, Graphics.TEXT_JUSTIFY_CENTER);
+        if (dense) {
+            y = m.fitTopY(dc, y, Graphics.FONT_XTINY, menuHint);
+            dc.drawText(m.cx, y, Graphics.FONT_XTINY, menuHint, Graphics.TEXT_JUSTIFY_CENTER);
+        } else {
+            y = m.fitCenteredY(dc, y, Graphics.FONT_XTINY, menuHint);
+            dc.drawText(m.cx, y, Graphics.FONT_XTINY, menuHint, LayoutSafe.centerText());
+        }
     }
 }

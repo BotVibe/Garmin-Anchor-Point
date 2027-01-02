@@ -26,39 +26,72 @@ module LayoutSafe {
         public var largeRound as Boolean = false;
 
         //! Y for line index when packing from the top with a fixed step.
+        //! drawText Y is the top of the glyph (no VCENTER).
         public function stackY(index as Number, step as Number) as Number {
             return top + (index * step);
         }
 
-        //! Y for evenly spaced lines in the safe content band.
-        //! Leaves a bottom pad so drawText (which paints downward) stays visible.
+        //! Y for evenly spaced lines centred in the safe content band.
+        //! Returns the vertical centre of each line — draw with
+        //! TEXT_JUSTIFY_CENTER | TEXT_JUSTIFY_VCENTER.
         public function lineY(index as Number, count as Number, gapPx as Number) as Number {
             if (count <= 1) {
-                return top;
+                return top + (height / 2);
             }
-            // drawText paints downward from Y — pad ≥ one XTINY line.
-            // Small colour rounds need extra pad: the chord clips footer glyphs.
-            var bottomPad = compact ? 16 : 18;
+            // Symmetric edge pad so the first/last glyph boxes stay inside the
+            // band (VCENTER extends ~half a line above/below Y). Previously a
+            // bottom-only pad + top-aligned drawText biased the block upward.
+            var edgePad = compact ? 8 : 10;
             if (smallRound) {
-                // Content-band width is inset; ≤200 ≈ 218px face, else 240px.
-                bottomPad = (width <= 200) ? 34 : 30;
+                edgePad = (width <= 200) ? 17 : 15;
             } else if (largeRound) {
-                // AMOLED FONT_XTINY is ~28–36px; 18px pad drops the footer into the chord.
-                bottomPad = 44;
+                // AMOLED XTINY ~28–36px; keep half-glyph clear of the chord.
+                edgePad = 20;
             }
-            if (bottomPad < gapPx) {
-                bottomPad = gapPx;
+            if (edgePad < gapPx) {
+                edgePad = gapPx;
             }
-            var usable = height - bottomPad;
+            var usable = height - (2 * edgePad);
             if (usable < count) {
                 usable = height;
+                edgePad = 0;
             }
-            return top + (usable * index) / (count - 1);
+            return top + edgePad + (usable * index) / (count - 1);
         }
 
-        //! Raise a centered line until its glyph box fits the visible round chord.
-        //! Default ≥260px copy stays full length; only Y moves.
+        //! Raise a vertically-centred line until its glyph box fits the chord.
+        //! `y` is the text centre (TEXT_JUSTIFY_VCENTER).
         public function fitCenteredY(dc as Dc, y as Number, font as Graphics.FontDefinition, text as String) as Number {
+            if (!LayoutSafe.screenIsRound()) {
+                return y;
+            }
+            var screenW = dc.getWidth();
+            var fontH = dc.getFontHeight(font);
+            if (fontH < 12) {
+                fontH = 12;
+            }
+            var textW = dc.getTextWidthInPixels(text, font);
+            var pad = 10;
+            var guard = 0;
+            var halfH = fontH / 2;
+            while ((y - halfH > top) && (guard < 80)) {
+                var row = y + halfH;
+                if (row > screenW - 2) {
+                    row = screenW - 2;
+                }
+                var half = LayoutSafe.chordHalf(screenW, row);
+                var visW = ((half * 2.0) - pad).toNumber();
+                if (textW <= visW) {
+                    break;
+                }
+                y -= 2;
+                guard += 1;
+            }
+            return y;
+        }
+
+        //! Raise a top-aligned line (packTop / stackY) until glyphs fit the chord.
+        public function fitTopY(dc as Dc, y as Number, font as Graphics.FontDefinition, text as String) as Number {
             if (!LayoutSafe.screenIsRound()) {
                 return y;
             }
@@ -161,6 +194,12 @@ module LayoutSafe {
         return (dcWidth * 58) / 100;
     }
 
+    //! Horizontal + vertical centre justify for lineY layouts.
+    //! Bitwise OR of justify flags is a Number on the CIQ type checker.
+    function centerText() as Number {
+        return Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    }
+
     function forDc(dc as Dc) as Metrics {
         var w = dc.getWidth();
         var h = dc.getHeight();
@@ -221,16 +260,25 @@ module LayoutSafe {
             m.width = safeW;
         }
 
-        // Bottom of usable band: leave more of the round chord clear on small
-        // colour faces so footer hints (MENU / Keep-open) stay above the curve.
+        // Bottom of usable band: leave the round chord clear so footer hints
+        // (MENU / Keep-open) stay above the curve. Keep top/bottom insets
+        // similar on large colour rounds so the band centre stays near the
+        // screen centre; fitCenteredY still lifts long footers if needed.
         var bottomPct = 10;
         if (m.compact) {
             bottomPct = 14;
         } else if (m.smallRound) {
             bottomPct = (w <= 218) ? 18 : 16;
         } else if (m.largeRound) {
-            // Keep Keep-open / MENU above the round chord on 360–454px AMOLED.
-            bottomPct = 18;
+            // Was 18% in 2.2.3 (with 5% top inset) → ~6.5% upward band bias on
+            // 454px AMOLED. Symmetric ~10% matches mid-size colour rounds;
+            // fitCenteredY + VCENTER keep MENU/Keep-open inside the chord.
+            bottomPct = 10;
+            var topPct = 10;
+            var topInset = (h * topPct) / 100;
+            if (topInset > m.top) {
+                m.top = topInset;
+            }
         }
         var bottom = h - ((h * bottomPct) / 100);
         if (bottom <= m.top + 24) {

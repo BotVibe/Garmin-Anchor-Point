@@ -45,10 +45,11 @@ class MonitorView extends WatchUi.View {
         var i = 0;
         var y = 0;
         var lines = dense ? 4 : 7;
+        var justify = dense ? Graphics.TEXT_JUSTIFY_CENTER : LayoutSafe.centerText();
 
         if (!dense) {
             dc.setColor(UiColors.title(dim), Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, m.lineY(i, lines, 2), Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.TitleMonitor) as String, Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, m.lineY(i, lines, 2), Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.TitleMonitor) as String, LayoutSafe.centerText());
             i++;
         }
 
@@ -60,7 +61,7 @@ class MonitorView extends WatchUi.View {
         y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(statusColor, Graphics.COLOR_TRANSPARENT);
         var statusFont = dense ? Graphics.FONT_SMALL : Graphics.FONT_MEDIUM;
-        dc.drawText(cx, y, statusFont, statusText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, y, statusFont, statusText, justify);
         i++;
 
         var dist = _monitor.getDistanceMeters();
@@ -68,32 +69,37 @@ class MonitorView extends WatchUi.View {
         y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(outside ? UiColors.onAlertBg(dim) : UiColors.body(dim), Graphics.COLOR_TRANSPARENT);
         var distFont = m.compact ? Graphics.FONT_XTINY : (m.smallRound ? Graphics.FONT_TINY : Graphics.FONT_SMALL);
-        dc.drawText(cx, y, distFont, distText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, y, distFont, distText, justify);
         i++;
 
         var metaColor = outside ? UiColors.onAlertBg(dim) : UiColors.meta(dim);
         var radiusText = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
         y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, y, m.compact ? Graphics.FONT_XTINY : Graphics.FONT_TINY, radiusText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, y, m.compact ? Graphics.FONT_XTINY : Graphics.FONT_TINY, radiusText, justify);
         i++;
 
         if (!dense) {
             var gpsText = WatchUi.loadResource(Geo.qualityStringId(_monitor.getAccuracy())) as String;
-            dc.drawText(cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, gpsText, Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, gpsText, LayoutSafe.centerText());
             i++;
 
             var elapsed = formatElapsed(_monitor.getElapsedSeconds());
             var runtimeText = (WatchUi.loadResource(Rez.Strings.RuntimeLabel) as String) + ": " + elapsed;
-            dc.drawText(cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, runtimeText, Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, m.lineY(i, lines, 2), Graphics.FONT_XTINY, runtimeText, LayoutSafe.centerText());
             i++;
         }
 
         y = dense ? m.stackY(i, step) : m.lineY(i, lines, 2);
         dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
         var menuHint = WatchUi.loadResource(Rez.Strings.HintMonitorMenu) as String;
-        y = m.fitCenteredY(dc, y, Graphics.FONT_XTINY, menuHint);
-        dc.drawText(cx, y, Graphics.FONT_XTINY, menuHint, Graphics.TEXT_JUSTIFY_CENTER);
+        if (dense) {
+            y = m.fitTopY(dc, y, Graphics.FONT_XTINY, menuHint);
+            dc.drawText(cx, y, Graphics.FONT_XTINY, menuHint, Graphics.TEXT_JUSTIFY_CENTER);
+        } else {
+            y = m.fitCenteredY(dc, y, Graphics.FONT_XTINY, menuHint);
+            dc.drawText(cx, y, Graphics.FONT_XTINY, menuHint, LayoutSafe.centerText());
+        }
     }
 
     private function drawMutedScreen(dc as Dc, m as LayoutSafe.Metrics, cx as Number, cy as Number, width as Number, height as Number, dim as Boolean, outside as Boolean) as Void {
@@ -115,41 +121,48 @@ class MonitorView extends WatchUi.View {
             return;
         }
 
-        dc.setColor(statusColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, m.top + 2, Graphics.FONT_TINY, statusText, Graphics.TEXT_JUSTIFY_CENTER);
-
-        // Keep the countdown ring icon-sized so paused/Distance sit clear below.
-        var ringR = muteRingRadius(m);
-        var iconCy = m.top + (m.height * 34) / 100;
-        if (m.smallRound) {
-            iconCy = m.top + (m.height * 26) / 100;
-        }
-        drawMuteRing(dc, cx, iconCy, m);
-        drawMutedSpeakerIcon(dc, cx, iconCy);
-
-        var remain = _monitor.getAlarmMuteRemainingSeconds();
-        var mutedText = (WatchUi.loadResource(Rez.Strings.HintAlarmMuted) as String) + " " + remain.toString() + (WatchUi.loadResource(Rez.Strings.SecondsUnit) as String);
-        // drawText Y is the top of the glyph box — step must exceed font
-        // height or "Alarm paused" lands on "Distance" (AMOLED XTINY ≈22–28px).
         var labelFont = Graphics.FONT_XTINY;
         var labelH = dc.getFontHeight(labelFont);
         if (labelH < 14) {
             labelH = 14;
         }
         var labelStep = labelH + 8;
-        // Clear the ring by ~one glyph height below the arc.
-        var labelY = iconCy + ringR + 6;
+        var ringR = muteRingRadius(m);
+        var statusH = dc.getFontHeight(Graphics.FONT_TINY);
+        if (statusH < 14) {
+            statusH = 14;
+        }
+
+        // Centre the status + ring + paused/Distance block in the safe band.
+        var ringBlock = (ringR * 2) + 12;
+        var labelsBlock = labelStep + labelH;
+        var blockH = statusH + 8 + ringBlock + 6 + labelsBlock;
+        var blockTop = m.top + ((m.height - blockH) / 2);
+        if (blockTop < m.top) {
+            blockTop = m.top;
+        }
+
+        dc.setColor(statusColor, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, blockTop + (statusH / 2), Graphics.FONT_TINY, statusText, LayoutSafe.centerText());
+
+        var iconCy = blockTop + statusH + 8 + ringR + 6;
+        drawMuteRing(dc, cx, iconCy, m);
+        drawMutedSpeakerIcon(dc, cx, iconCy);
+
+        var remain = _monitor.getAlarmMuteRemainingSeconds();
+        var mutedText = (WatchUi.loadResource(Rez.Strings.HintAlarmMuted) as String) + " " + remain.toString() + (WatchUi.loadResource(Rez.Strings.SecondsUnit) as String);
+        var labelY = iconCy + ringR + 6 + (labelH / 2);
         var bandBottom = m.top + m.height;
-        if (labelY > bandBottom - (labelStep + labelH)) {
-            labelY = bandBottom - (labelStep + labelH);
+        if (labelY + labelStep + (labelH / 2) > bandBottom) {
+            labelY = bandBottom - labelStep - (labelH / 2);
         }
         dc.setColor(UiColors.onAlertBg(dim), Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, labelY, labelFont, mutedText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, labelY, labelFont, mutedText, LayoutSafe.centerText());
 
         var dist = _monitor.getDistanceMeters();
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
         dc.setColor(UiColors.onAlertBg(dim), Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, labelY + labelStep, labelFont, distText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, labelY + labelStep, labelFont, distText, LayoutSafe.centerText());
     }
 
     private function muteRingRadius(m as LayoutSafe.Metrics) as Number {

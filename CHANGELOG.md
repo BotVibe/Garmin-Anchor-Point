@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Large colour round watches (Forerunner 965, Venu 3, and other ≥360px AMOLED faces): setup, monitor, alarm, mute, and stop-confirm content no longer sits several percent above the screen centre. `LayoutSafe` keeps the safe band vertically balanced, spaces lines with `TEXT_JUSTIFY_VCENTER`, and centres the mute / stop-confirm blocks; compact Instinct and small ≤240px colour packing (no-clipping) is unchanged.
+
 ## [2.2.3] - 2027-01-01
 
 ### Fixed
