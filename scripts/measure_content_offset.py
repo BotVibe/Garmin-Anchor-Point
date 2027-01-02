@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Measure vertical offset of drawn UI content vs watch-face centre.
 
-Expects simulator window crops (from sim_ui_states.save_crop). Finds the
-round LCD via a morphologically closed dark blob, then the bbox of UI-coloured
-pixels inside it, and reports how far the content-block centre sits above/below
-the face centre (negative = above).
+Expects simulator window crops (from sim_ui_states.save_crop). Prefers the
+authoritative LCD rect from each device's simulator.json (skin coordinates
+match the top-left of the window crop). Falls back to a morphological dark
+blob only when the device package / JSON is unavailable.
+
+Reports how far the content-block centre sits above/below the face centre
+(negative = above).
 """
 from __future__ import annotations
 
@@ -12,23 +15,69 @@ import argparse
 import csv
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
 
+DEVICES_ROOT = Path(
+    os.environ.get(
+        "CONNECTIQ_DEVICES",
+        str(Path.home() / ".Garmin" / "ConnectIQ" / "Devices"),
+    )
+)
+
+
+def parse_name(path: Path) -> dict:
+    stem = path.stem
+    parts = stem.split("-")
+    if len(parts) < 3:
+        return {"device": stem, "lang": "?", "screen": "?"}
+    return {"device": parts[0], "lang": parts[1], "screen": "-".join(parts[2:])}
+
+
+def face_from_simulator_json(device: str, window_w: int, window_h: int):
+    """Return (cx, cy, radius) from Devices/<device>/simulator.json, or None."""
+    sim_path = DEVICES_ROOT / device / "simulator.json"
+    if not sim_path.is_file():
+        return None
+    try:
+        data = json.loads(sim_path.read_text())
+        loc = data["display"]["location"]
+        x, y, w, h = float(loc["x"]), float(loc["y"]), float(loc["width"]), float(loc["height"])
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+        return None
+
+    # Window crop is normally the device skin at native pixels (top-left) plus
+    # a bottom status bar and sometimes letterbox chrome. Only width-scale the
+    # LCD rect when the skin itself is wider than the crop (rare downscale).
+    skin = DEVICES_ROOT / device / f"{device}.png"
+    if skin.is_file():
+        sw, sh = Image.open(skin).size
+        if sw > 0 and window_w + 8 < sw:
+            scale = window_w / float(sw)
+            x *= scale
+            y *= scale
+            w *= scale
+            h *= scale
+
+    if y + h > window_h * 0.98 or x + w > window_w * 1.02:
+        # Geometry does not fit this crop — caller should fall back.
+        return None
+    return x + w / 2.0, y + h / 2.0, min(w, h) / 2.0
+
 
 def find_face(arr: np.ndarray) -> tuple[float, float, float]:
-    """Return (cx, cy, radius) for the watch LCD in a simulator window crop."""
+    """Fallback: (cx, cy, radius) for the watch LCD in a simulator window crop."""
     h, w = arr.shape[:2]
     gray = arr.mean(axis=2)
     mask = (gray < 35).astype(np.uint8) * 255
     # Drop simulator chrome / status bar.
     mask[int(h * 0.80) :, :] = 0
-    mask[: 8, :] = 0
-    # Also treat strongly red alarm/outside chrome as "face fill" so mute/alarm
-    # screens still form a blob (red is not dark).
+    mask[:8, :] = 0
+    # Also treat strongly red alarm/outside chrome as "face fill".
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
     red = (r > 120) & (g < r * 0.55) & (b < r * 0.55) & ((r - g) > 40)
     mask[red] = 255
@@ -61,7 +110,6 @@ def find_face(arr: np.ndarray) -> tuple[float, float, float]:
                 best = (len(cells), cells)
 
     if best is None or best[0] < 80:
-        # Fallback: central square (old sim_ui_states face_crop heuristic).
         side = min(w, h) * 55 // 100
         return w / 2.0, h * 0.48, side / 2.0
 
@@ -71,11 +119,8 @@ def find_face(arr: np.ndarray) -> tuple[float, float, float]:
     cy = float((ys.min() + ys.max()) / 2)
     d = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2)
     radius = float(np.percentile(d, 99))
-    # Reject blobs that swallow the whole window (some AMOLED skins have large
-    # dark chrome). Prefer a face diameter ~45–75% of the short window side.
     short = float(min(w, h))
     if radius < 40 or radius > short * 0.42:
-        # Refine: scan for a dark disc of plausible radius near the window centre.
         refined = _refine_face_circle(gray, red, short)
         if refined is not None:
             return refined
@@ -87,7 +132,6 @@ def find_face(arr: np.ndarray) -> tuple[float, float, float]:
 def _refine_face_circle(
     gray: np.ndarray, red: np.ndarray, short: float
 ) -> tuple[float, float, float] | None:
-    # Downsample for speed; scale results back.
     step = 4
     g = gray[::step, ::step]
     rd = red[::step, ::step]
@@ -122,22 +166,38 @@ def content_bbox(
 ) -> tuple[int, int, int, int] | None:
     h, w = arr.shape[:2]
     yy, xx = np.ogrid[:h, :w]
-    inside = (xx - cx) ** 2 + (yy - cy) ** 2 <= (radius * 0.88) ** 2
+    inside = (xx - cx) ** 2 + (yy - cy) ** 2 <= (radius * 0.90) ** 2
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
     lum = 0.299 * r + 0.587 * g + 0.114 * b
-    # UI text / icons: bright enough to leave the bg (black or red).
-    # Exclude near-black and pure red fill. Ignore sparse bezel ticks by
-    # requiring several content pixels on a row.
     bg_black = (r < 28) & (g < 28) & (b < 28)
     bg_red = (r > 120) & (g < r * 0.55) & (b < r * 0.55) & ((r - g) > 40)
-    content = inside & ~bg_black & ~bg_red & (lum > 90)
-    rows = [y for y in range(h) if int(content[y].sum()) >= 8]
-    if len(rows) < 2:
+    content = inside & ~bg_black & ~bg_red & (lum > 95)
+    rows = [y for y in range(h) if int(content[y].sum()) >= 10]
+    # Ignore sparse bezel ticks: keep only dense vertical clusters.
+    keep: list[int] = []
+    i = 0
+    while i < len(rows):
+        j = i
+        while j + 1 < len(rows) and rows[j + 1] <= rows[j] + 2:
+            j += 1
+        if j - i + 1 >= 4:
+            keep.extend(rows[i : j + 1])
+        i = j + 1
+    if len(keep) < 2:
         content = inside & ~bg_black & ~bg_red & (lum > 55)
         rows = [y for y in range(h) if int(content[y].sum()) >= 6]
-    if len(rows) < 2:
+        keep = []
+        i = 0
+        while i < len(rows):
+            j = i
+            while j + 1 < len(rows) and rows[j + 1] <= rows[j] + 2:
+                j += 1
+            if j - i + 1 >= 3:
+                keep.extend(rows[i : j + 1])
+            i = j + 1
+    if len(keep) < 2:
         return None
-    y0, y1 = rows[0], rows[-1]
+    y0, y1 = keep[0], keep[-1]
     xs = np.where(content[y0 : y1 + 1].any(axis=0))[0]
     if len(xs) < 2:
         return None
@@ -147,11 +207,21 @@ def content_bbox(
 def measure_one(path: Path, debug_dir: Path | None = None) -> dict:
     im = Image.open(path).convert("RGB")
     arr = np.asarray(im)
-    cx, cy, radius = find_face(arr)
+    h, w = arr.shape[:2]
+    meta = parse_name(path)
+    face_src = "fallback"
+    sim_face = face_from_simulator_json(meta["device"], w, h)
+    if sim_face is not None:
+        cx, cy, radius = sim_face
+        face_src = "simulator.json"
+    else:
+        cx, cy, radius = find_face(arr)
+
     bbox = content_bbox(arr, cx, cy, radius)
     face_h = radius * 2
     out = {
         "file": str(path),
+        "face_src": face_src,
         "face_cx": round(cx, 1),
         "face_cy": round(cy, 1),
         "face_radius": round(radius, 1),
@@ -160,6 +230,8 @@ def measure_one(path: Path, debug_dir: Path | None = None) -> dict:
         "content_cy": None,
         "offset_px": None,
         "offset_pct": None,
+        "top_gap": None,
+        "bottom_gap": None,
         "ok": False,
     }
     if bbox is None:
@@ -174,6 +246,8 @@ def measure_one(path: Path, debug_dir: Path | None = None) -> dict:
             "content_cy": round(content_cy, 1),
             "offset_px": round(offset_px, 1),
             "offset_pct": round(offset_pct, 2),
+            "top_gap": round(y0 - (cy - radius), 1),
+            "bottom_gap": round((cy + radius) - y1, 1),
             "ok": True,
         }
     )
@@ -200,14 +274,6 @@ def measure_one(path: Path, debug_dir: Path | None = None) -> dict:
     return out
 
 
-def parse_name(path: Path) -> dict:
-    stem = path.stem
-    parts = stem.split("-")
-    if len(parts) < 3:
-        return {"device": stem, "lang": "?", "screen": "?"}
-    return {"device": parts[0], "lang": parts[1], "screen": "-".join(parts[2:])}
-
-
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("dir", type=Path)
@@ -228,7 +294,7 @@ def main() -> int:
         mark = "OK" if row["ok"] else "MISS"
         print(
             f"{mark}  {meta['device']:22s} {meta['lang']:3s} {meta['screen']:16s} "
-            f"offset={row['offset_px']}px ({row['offset_pct']}%)",
+            f"[{row['face_src']}] offset={row['offset_px']}px ({row['offset_pct']}%)",
             flush=True,
         )
 
@@ -238,8 +304,11 @@ def main() -> int:
             "device",
             "lang",
             "screen",
+            "face_src",
             "offset_px",
             "offset_pct",
+            "top_gap",
+            "bottom_gap",
             "face_height",
             "content_cy",
             "face_cy",
