@@ -63,9 +63,15 @@ class MonitorView extends WatchUi.View {
         }
         fonts.add(Graphics.FONT_XTINY); // menu
 
+        var menuHint = WatchUi.loadResource(Rez.Strings.HintMonitorMenu) as String;
+        var ys = [] as Array;
+        if (!dense) {
+            ys = m.lineCentersFitted(dc, fonts, 4, menuHint);
+        }
+
         if (!dense) {
             dc.setColor(UiColors.title(dim), Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, m.lineCenterY(dc, fonts, i, 4), Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.TitleMonitor) as String, LayoutSafe.centerText());
+            dc.drawText(cx, ys[i] as Number, Graphics.FONT_TINY, WatchUi.loadResource(Rez.Strings.TitleMonitor) as String, LayoutSafe.centerText());
             i++;
         }
 
@@ -74,44 +80,42 @@ class MonitorView extends WatchUi.View {
         var statusText = outside
             ? (WatchUi.loadResource(Rez.Strings.StatusWarn) as String)
             : (WatchUi.loadResource(Rez.Strings.StatusOk) as String);
-        y = dense ? m.stackY(i, step) : m.lineCenterY(dc, fonts, i, 4);
+        y = dense ? m.stackY(i, step) : (ys[i] as Number);
         dc.setColor(statusColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, statusFont, statusText, justify);
         i++;
 
         var dist = _monitor.getDistanceMeters();
         var distText = (WatchUi.loadResource(Rez.Strings.DistanceLabel) as String) + ": " + dist.format("%.0f") + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-        y = dense ? m.stackY(i, step) : m.lineCenterY(dc, fonts, i, 4);
+        y = dense ? m.stackY(i, step) : (ys[i] as Number);
         dc.setColor(outside ? UiColors.onAlertBg(dim) : UiColors.body(dim), Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, distFont, distText, justify);
         i++;
 
         var metaColor = outside ? UiColors.onAlertBg(dim) : UiColors.meta(dim);
         var radiusText = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
-        y = dense ? m.stackY(i, step) : m.lineCenterY(dc, fonts, i, 4);
+        y = dense ? m.stackY(i, step) : (ys[i] as Number);
         dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, radiusFont, radiusText, justify);
         i++;
 
         if (!dense) {
             var gpsText = WatchUi.loadResource(Geo.qualityStringId(_monitor.getAccuracy())) as String;
-            dc.drawText(cx, m.lineCenterY(dc, fonts, i, 4), Graphics.FONT_XTINY, gpsText, LayoutSafe.centerText());
+            dc.drawText(cx, ys[i] as Number, Graphics.FONT_XTINY, gpsText, LayoutSafe.centerText());
             i++;
 
             var elapsed = formatElapsed(_monitor.getElapsedSeconds());
             var runtimeText = (WatchUi.loadResource(Rez.Strings.RuntimeLabel) as String) + ": " + elapsed;
-            dc.drawText(cx, m.lineCenterY(dc, fonts, i, 4), Graphics.FONT_XTINY, runtimeText, LayoutSafe.centerText());
+            dc.drawText(cx, ys[i] as Number, Graphics.FONT_XTINY, runtimeText, LayoutSafe.centerText());
             i++;
         }
 
-        y = dense ? m.stackY(i, step) : m.lineCenterY(dc, fonts, i, 4);
+        y = dense ? m.stackY(i, step) : (ys[i] as Number);
         dc.setColor(metaColor, Graphics.COLOR_TRANSPARENT);
-        var menuHint = WatchUi.loadResource(Rez.Strings.HintMonitorMenu) as String;
         if (dense) {
             y = m.fitTopY(dc, y, Graphics.FONT_XTINY, menuHint);
             dc.drawText(cx, y, Graphics.FONT_XTINY, menuHint, Graphics.TEXT_JUSTIFY_CENTER);
         } else {
-            y = m.fitCenteredY(dc, y, Graphics.FONT_XTINY, menuHint);
             dc.drawText(cx, y, Graphics.FONT_XTINY, menuHint, LayoutSafe.centerText());
         }
     }

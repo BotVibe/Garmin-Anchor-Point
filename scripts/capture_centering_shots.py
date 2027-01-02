@@ -71,6 +71,7 @@ def capture_one(device: str, loc: str, screen: str) -> Path:
         print(f"  [skip] {dest_existing.name} already present", flush=True)
         return dest_existing
     smoke.write_phase(smoke.SCREEN_PHASE[screen])
+    # Phase is compiled into SmokePhase.mc — rebuild for every screen.
     smoke.run([str(ROOT / "scripts/build-smoke.sh"), device], check=True)
     proc = None
     try:

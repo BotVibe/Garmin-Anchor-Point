@@ -112,6 +112,76 @@ module LayoutSafe {
             return y + (selfH / 2);
         }
 
+        //! VCENTER Ys for `fonts`, with the last line chord-fitted then the
+        //! preceding lines slid so the block mid stays near the band mid.
+        //! Never lets the fitted footer overlap the line above it.
+        public function lineCentersFitted(dc as Dc, fonts as Array, gapPx as Number, lastText as String) as Array {
+            var count = fonts.size();
+            var ys = [] as Array;
+            var i = 0;
+            for (i = 0; i < count; i++) {
+                ys.add(lineCenterY(dc, fonts, i, gapPx));
+            }
+            if (count <= 1) {
+                return ys;
+            }
+            var lastFont = fonts[count - 1] as Graphics.FontDefinition;
+            var prevFont = fonts[count - 2] as Graphics.FontDefinition;
+            var firstFont = fonts[0] as Graphics.FontDefinition;
+            var lastH = dc.getFontHeight(lastFont);
+            if (lastH < 12) {
+                lastH = 12;
+            }
+            var prevH = dc.getFontHeight(prevFont);
+            if (prevH < 12) {
+                prevH = 12;
+            }
+            var firstH = dc.getFontHeight(firstFont);
+            if (firstH < 12) {
+                firstH = 12;
+            }
+
+            var idealLast = ys[count - 1] as Number;
+            var fitted = fitCenteredY(dc, idealLast, lastFont, lastText);
+            // Keep a full glyph gap above the footer even if the chord wants it higher.
+            var minLast = (ys[count - 2] as Number) + (prevH / 2) + gapPx + (lastH / 2);
+            if (fitted < minLast) {
+                fitted = minLast;
+            }
+            var delta = idealLast - fitted;
+            if (delta > 1) {
+                // Footer rose — slide only the lines above it down by half so the
+                // block mid stays near centre without a second fit into the gap.
+                var shift = delta / 2;
+                for (i = 0; i < count - 1; i++) {
+                    ys[i] = (ys[i] as Number) + shift;
+                }
+                minLast = (ys[count - 2] as Number) + (prevH / 2) + gapPx + (lastH / 2);
+                fitted = fitted + shift;
+                if (fitted < minLast) {
+                    fitted = minLast;
+                }
+            }
+            ys[count - 1] = fitted;
+
+            // Final nudge of the upper lines only if the block mid drifted.
+            var blockTop = (ys[0] as Number) - (firstH / 2);
+            var blockBot = (ys[count - 1] as Number) + (lastH / 2);
+            var blockMid = (blockTop + blockBot) / 2;
+            var bandMid = top + (height / 2);
+            var midShift = bandMid - blockMid;
+            if (midShift > 2 || midShift < -2) {
+                for (i = 0; i < count - 1; i++) {
+                    ys[i] = (ys[i] as Number) + midShift;
+                }
+                minLast = (ys[count - 2] as Number) + (prevH / 2) + gapPx + (lastH / 2);
+                if ((ys[count - 1] as Number) < minLast) {
+                    ys[count - 1] = minLast;
+                }
+            }
+            return ys;
+        }
+
         //! Raise a vertically-centred line until its glyph box fits the chord.
         //! `y` is the text centre (TEXT_JUSTIFY_VCENTER).
         public function fitCenteredY(dc as Dc, y as Number, font as Graphics.FontDefinition, text as String) as Number {
