@@ -47,6 +47,10 @@ ancre, bateau, dérive, GPS, marine, sécurité, alarme montre, mouillage
 
 ## Nouveautés (pour cette version)
 
+Version 2.2.4 :
+
+- Le contenu est de nouveau centré à l’écran sur les grandes montres rondes.
+
 Version 2.2.3 :
 
 - Meilleur affichage sur les petites montres : les textes ne sont plus coupés et ne se chevauchent plus, les écrans d’alerte sont plus lisibles, la confirmation d’arrêt est plus claire et le glance a été remanié.

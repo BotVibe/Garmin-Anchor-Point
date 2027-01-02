@@ -47,6 +47,10 @@ Anker, Boot, Drift, GPS, Marine, Sicherheit, Uhrenalarm, Ankerwache
 
 ## Neu in dieser Version
 
+Version 2.2.4:
+
+- Auf größeren runden Uhren wird der Inhalt wieder mittig auf dem Bildschirm angezeigt.
+
 Version 2.2.3:
 
 - Bessere Darstellung auf kleineren Uhren: Texte werden nicht mehr abgeschnitten und überschneiden sich nicht mehr, die Alarmbildschirme sind leichter lesbar, die Bestätigung zum Beenden ist übersichtlicher und die Glance wurde überarbeitet.

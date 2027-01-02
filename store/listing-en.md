@@ -47,6 +47,10 @@ anchor, boat, drift, GPS, marine, safety, watch alarm
 
 ## What’s new (for this release)
 
+Version 2.2.4:
+
+- Content is centred on the screen again on larger round watches.
+
 Version 2.2.3:
 
 - Better display on smaller watches: text no longer gets cut off or overlaps, easier-to-read alarm screens, a clearer stop confirmation, and a refreshed glance.
