@@ -71,10 +71,50 @@ def find_face(arr: np.ndarray) -> tuple[float, float, float]:
     cy = float((ys.min() + ys.max()) / 2)
     d = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2)
     radius = float(np.percentile(d, 99))
-    if radius < 40:
+    # Reject blobs that swallow the whole window (some AMOLED skins have large
+    # dark chrome). Prefer a face diameter ~45–75% of the short window side.
+    short = float(min(w, h))
+    if radius < 40 or radius > short * 0.42:
+        # Refine: scan for a dark disc of plausible radius near the window centre.
+        refined = _refine_face_circle(gray, red, short)
+        if refined is not None:
+            return refined
         side = min(w, h) * 55 // 100
         return w / 2.0, h * 0.48, side / 2.0
     return cx, cy, radius
+
+
+def _refine_face_circle(
+    gray: np.ndarray, red: np.ndarray, short: float
+) -> tuple[float, float, float] | None:
+    # Downsample for speed; scale results back.
+    step = 4
+    g = gray[::step, ::step]
+    rd = red[::step, ::step]
+    h, w = g.shape
+    short_s = short / step
+    lcd = (g < 35) | rd
+    best = None
+    yy, xx = np.ogrid[:h, :w]
+    for r in range(max(8, int(short_s * 0.22)), int(short_s * 0.38) + 1, 2):
+        r2_in = (r * 0.75) ** 2
+        r2_lo = (r * 1.0) ** 2
+        r2_hi = (r * 1.12) ** 2
+        for cy in range(int(h * 0.28), int(h * 0.58), 3):
+            for cx in range(int(w * 0.35), int(w * 0.65), 3):
+                d2 = (xx - cx) ** 2 + (yy - cy) ** 2
+                interior = d2 <= r2_in
+                ring = (d2 <= r2_hi) & (d2 >= r2_lo)
+                if not interior.any() or not ring.any():
+                    continue
+                dark = float(lcd[interior].mean())
+                rim = float((g[ring] > 50).mean())
+                score = dark * 2.5 + rim
+                if best is None or score > best[0]:
+                    best = (score, float(cx * step), float(cy * step), float(r * step), dark, rim)
+    if best is None or best[4] < 0.55:
+        return None
+    return best[1], best[2], best[3]
 
 
 def content_bbox(
@@ -82,22 +122,26 @@ def content_bbox(
 ) -> tuple[int, int, int, int] | None:
     h, w = arr.shape[:2]
     yy, xx = np.ogrid[:h, :w]
-    inside = (xx - cx) ** 2 + (yy - cy) ** 2 <= (radius * 0.90) ** 2
+    inside = (xx - cx) ** 2 + (yy - cy) ** 2 <= (radius * 0.88) ** 2
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
     lum = 0.299 * r + 0.587 * g + 0.114 * b
     # UI text / icons: bright enough to leave the bg (black or red).
-    # Exclude near-black and pure red fill.
+    # Exclude near-black and pure red fill. Ignore sparse bezel ticks by
+    # requiring several content pixels on a row.
     bg_black = (r < 28) & (g < 28) & (b < 28)
     bg_red = (r > 120) & (g < r * 0.55) & (b < r * 0.55) & ((r - g) > 40)
-    content = inside & ~bg_black & ~bg_red & (lum > 70)
-    ys, xs = np.where(content)
-    if len(xs) < 30:
-        # Relax threshold once for dim grey labels.
-        content = inside & ~bg_black & ~bg_red & (lum > 48)
-        ys, xs = np.where(content)
-    if len(xs) < 20:
+    content = inside & ~bg_black & ~bg_red & (lum > 90)
+    rows = [y for y in range(h) if int(content[y].sum()) >= 8]
+    if len(rows) < 2:
+        content = inside & ~bg_black & ~bg_red & (lum > 55)
+        rows = [y for y in range(h) if int(content[y].sum()) >= 6]
+    if len(rows) < 2:
         return None
-    return int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())
+    y0, y1 = rows[0], rows[-1]
+    xs = np.where(content[y0 : y1 + 1].any(axis=0))[0]
+    if len(xs) < 2:
+        return None
+    return int(xs.min()), int(y0), int(xs.max()), int(y1)
 
 
 def measure_one(path: Path, debug_dir: Path | None = None) -> dict:

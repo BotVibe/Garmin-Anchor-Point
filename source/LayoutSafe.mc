@@ -34,6 +34,7 @@ module LayoutSafe {
         //! Y for evenly spaced lines centred in the safe content band.
         //! Returns the vertical centre of each line — draw with
         //! TEXT_JUSTIFY_CENTER | TEXT_JUSTIFY_VCENTER.
+        //! Prefer lineCenterY() when font heights differ (title vs XTINY footer).
         public function lineY(index as Number, count as Number, gapPx as Number) as Number {
             if (count <= 1) {
                 return top + (height / 2);
@@ -57,6 +58,58 @@ module LayoutSafe {
                 edgePad = 0;
             }
             return top + edgePad + (usable * index) / (count - 1);
+        }
+
+        //! Vertically centre a stack of lines with known fonts inside the safe band.
+        //! Returns the VCENTER Y for `index`. `gapPx` is extra space between glyph boxes.
+        //! This avoids the upward bias from pairing a tall title with short footers
+        //! when only line centres are spaced evenly.
+        public function lineCenterY(dc as Dc, fonts as Array, index as Number, gapPx as Number) as Number {
+            var count = fonts.size();
+            if (count <= 0) {
+                return top + (height / 2);
+            }
+            var total = 0;
+            var i = 0;
+            for (i = 0; i < count; i++) {
+                var fh = dc.getFontHeight(fonts[i]);
+                if (fh < 12) {
+                    fh = 12;
+                }
+                total += fh;
+                if (i < count - 1) {
+                    total += gapPx;
+                }
+            }
+            var margin = 4;
+            if (largeRound) {
+                margin = 8;
+            } else if (smallRound) {
+                margin = 6;
+            }
+            var start = top + ((height - total) / 2);
+            if (start < top + margin) {
+                start = top + margin;
+            }
+            if (start + total > top + height - margin) {
+                start = top + height - margin - total;
+                if (start < top) {
+                    start = top;
+                }
+            }
+            var y = start;
+            for (i = 0; i < index; i++) {
+                var stepH = dc.getFontHeight(fonts[i]);
+                if (stepH < 12) {
+                    stepH = 12;
+                }
+                y += stepH + gapPx;
+            }
+            var selfH = dc.getFontHeight(fonts[index]);
+            if (selfH < 12) {
+                selfH = 12;
+            }
+            return y + (selfH / 2);
         }
 
         //! Raise a vertically-centred line until its glyph box fits the chord.

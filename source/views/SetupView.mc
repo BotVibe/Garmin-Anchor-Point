@@ -50,25 +50,30 @@ class SetupView extends WatchUi.View {
             }
             step += 2;
         }
+
+        var fonts = [] as Array;
+        if (showTitle) {
+            fonts.add(titleFont);
+        }
+        fonts.add(Graphics.FONT_TINY); // gps
+        if (showNeed) {
+            fonts.add(Graphics.FONT_XTINY);
+        }
+        fonts.add(radiusFont);
+        if (showRadiusHint) {
+            fonts.add(Graphics.FONT_XTINY);
+        }
+        fonts.add(Graphics.FONT_XTINY); // set anchor
+        if (showKeep) {
+            fonts.add(Graphics.FONT_XTINY);
+        }
+
         var i = 0;
         var y = 0;
-        var lines = 3; // gps, radius, set
-        if (showTitle) {
-            lines += 1;
-        }
-        if (showNeed) {
-            lines += 1;
-        }
-        if (showRadiusHint) {
-            lines += 1;
-        }
-        if (showKeep) {
-            lines += 1;
-        }
         var justify = packTop ? Graphics.TEXT_JUSTIFY_CENTER : LayoutSafe.centerText();
 
         if (showTitle) {
-            y = packTop ? m.stackY(i, step) : m.lineY(i, lines, 2);
+            y = packTop ? m.stackY(i, step) : m.lineCenterY(dc, fonts, i, 4);
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             dc.drawText(m.cx, y, titleFont, WatchUi.loadResource(Rez.Strings.TitleSetup) as String, justify);
             i++;
@@ -76,19 +81,19 @@ class SetupView extends WatchUi.View {
 
         var accuracy = _monitor.getAccuracy();
         var gpsText = WatchUi.loadResource(Geo.qualityStringId(accuracy)) as String;
-        y = packTop ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        y = packTop ? m.stackY(i, step) : m.lineCenterY(dc, fonts, i, 4);
         dc.setColor(UiColors.gps(Geo.isFixGood(accuracy), accuracy == Position.QUALITY_POOR), Graphics.COLOR_TRANSPARENT);
         dc.drawText(m.cx, y, Graphics.FONT_TINY, gpsText, justify);
         i++;
 
         if (showNeed) {
-            y = packTop ? m.stackY(i, step) : m.lineY(i, lines, 2);
+            y = packTop ? m.stackY(i, step) : m.lineCenterY(dc, fonts, i, 4);
             dc.setColor(UiColors.alert(), Graphics.COLOR_TRANSPARENT);
             dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.NeedGps) as String, justify);
             i++;
         }
 
-        y = packTop ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        y = packTop ? m.stackY(i, step) : m.lineCenterY(dc, fonts, i, 4);
         dc.setColor(UiColors.accent(), Graphics.COLOR_TRANSPARENT);
         var radiusLine = (WatchUi.loadResource(Rez.Strings.RadiusLabel) as String) + ": " + _monitor.getRadiusMeters().toString() + " " + (WatchUi.loadResource(Rez.Strings.MetersUnit) as String);
         dc.drawText(m.cx, y, radiusFont, radiusLine, justify);
@@ -96,18 +101,18 @@ class SetupView extends WatchUi.View {
 
         dc.setColor(UiColors.hint(), Graphics.COLOR_TRANSPARENT);
         if (showRadiusHint) {
-            y = packTop ? m.stackY(i, step) : m.lineY(i, lines, 2);
+            y = packTop ? m.stackY(i, step) : m.lineCenterY(dc, fonts, i, 4);
             dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintChangeRadius) as String, justify);
             i++;
         }
 
-        y = packTop ? m.stackY(i, step) : m.lineY(i, lines, 2);
+        y = packTop ? m.stackY(i, step) : m.lineCenterY(dc, fonts, i, 4);
         dc.drawText(m.cx, y, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.HintSetAnchor) as String, justify);
         i++;
 
         if (showKeep) {
             var keepText = WatchUi.loadResource(Rez.Strings.HintKeepOpen) as String;
-            y = m.fitCenteredY(dc, m.lineY(i, lines, 2), Graphics.FONT_XTINY, keepText);
+            y = m.fitCenteredY(dc, m.lineCenterY(dc, fonts, i, 4), Graphics.FONT_XTINY, keepText);
             dc.drawText(m.cx, y, Graphics.FONT_XTINY, keepText, LayoutSafe.centerText());
         }
     }

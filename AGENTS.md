@@ -35,7 +35,7 @@ Do not defer doc updates. Prefer English for contributor-facing docs, comments, 
 | `source/AnchorSession.mc` | Pure state machine (setup/monitoring/alarm) — unit-tested |
 | `source/Geo.mc` | Haversine distance, GPS quality gate (`QUALITY_GOOD` to start), outside-radius check |
 | `source/UiColors.mc` | Colour vs 1-bit MIP palette (`(:colorDisplay)` / `(:monoDisplay)` jungle annotations) |
-| `source/LayoutSafe.mc` | Subscreen-aware content band (`WatchUi.getSubscreen` + mono reserved-top fallback) + vertically centred line spacing (`TEXT_JUSTIFY_VCENTER`) + round-chord footer fit |
+| `source/LayoutSafe.mc` | Subscreen-aware content band (`WatchUi.getSubscreen` + mono reserved-top fallback) + font-aware centred stacks (`lineCenterY` + `TEXT_JUSTIFY_VCENTER`) + round-chord footer fit |
 | `source/RadiusPresets.mc` | Radius presets + snap/nudge helpers |
 | `source/views/*` | Setup, Monitor, Alarm, Glance screens (LayoutSafe metrics) |
 | `source/delegates/*` | Input handling and end-session menu |
